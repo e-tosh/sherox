@@ -1,0 +1,26 @@
+# NOT USED with Docker. The standard setup is compose.yaml + backend/deploy/deploy.sh.
+# Keep this only if you ever run the app directly on the host (venv + your own PostgreSQL) instead of Docker.
+#
+# /etc/systemd/system/movement-twin.service
+#   sudo cp backend/deploy/movement-twin.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now movement-twin
+# Settings come from backend/.env (ENV=prod, DATABASE_URL, JWT_SECRET, DEVICE_SALT, SMTP_*, ADMIN_EMAILS,
+# BASE_PATH=/servey-play, PUBLIC_BASE_URL=https://your-domain/servey-play, CORS_ORIGINS=https://your-domain).
+
+[Unit]
+Description=Movement Twin survey (game + dashboard + API)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/sherox-survey/backend
+ExecStart=/srv/sherox-survey/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8020 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

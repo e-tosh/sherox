@@ -1,0 +1,47 @@
+# Movement Twin (SheROX survey): Docker runs ONLY PostgreSQL. The app itself runs under pm2 (backend/deploy/ecosystem.config.cjs),
+# like the other services on the server. Everything is done by:  bash backend/deploy/deploy.sh
+#
+# The database listens on 127.0.0.1:5433 (DB_PORT in backend/.env): only this server can reach it. Data: volume `pgdata`.
+name: sherox-servey
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: backend/.env          # POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # Optional: the app as a container instead of pm2. Not started unless asked:
+  #   sudo docker compose --profile docker-app up -d --build
+  app:
+    profiles: ["docker-app"]
+    build:
+      context: .
+      dockerfile: backend/deploy/Dockerfile
+      args:
+        BASE_PATH: ${BASE_PATH:-/servey-play}
+    image: sherox-servey-app
+    restart: unless-stopped
+    env_file: backend/.env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8020}:8000"
+    logging: *logs
+
+volumes:
+  pgdata:

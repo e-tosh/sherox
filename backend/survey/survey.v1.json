@@ -1,0 +1,2250 @@
+{
+ "id": "movement-twin",
+ "version": "2.0.0",
+ "chapters": [
+  {
+   "id": "home",
+   "backdrop": "home",
+   "world": "1-0",
+   "label": "Welcome"
+  },
+  {
+   "id": "park",
+   "backdrop": "park",
+   "world": "1-1",
+   "label": "Morning Park"
+  },
+  {
+   "id": "trial",
+   "backdrop": "trial",
+   "world": "1-2",
+   "label": "Trial Room"
+  },
+  {
+   "id": "street",
+   "backdrop": "street",
+   "world": "1-3",
+   "label": "Street & Café"
+  },
+  {
+   "id": "track",
+   "backdrop": "track",
+   "world": "1-4",
+   "label": "Sunset Track"
+  }
+ ],
+ "defaultPersona": "athleisure_pro",
+ "quality": {
+  "speederStage1Seconds": {
+   "women_core": 40,
+   "male_side_quest": 15
+  },
+  "quickTap": {
+   "screen": "S13",
+   "ms": 2500
+  },
+  "contradictions": [
+   {
+    "id": "buyer_contradiction",
+    "all": [
+     {
+      "field": "q20_spend",
+      "eq": "none_yet"
+     },
+     {
+      "field": "q27a_wear",
+      "includesAny": [
+       "zivame",
+       "enamor",
+       "jockey",
+       "clovia",
+       "hrx",
+       "performax",
+       "decathlon",
+       "blissclub",
+       "cultfit",
+       "nike",
+       "adidas",
+       "puma",
+       "reebok",
+       "skechers",
+       "hm_zara",
+       "lululemon",
+       "local",
+       "other"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "personas": [
+  {
+   "id": "day_one_spark",
+   "name": "The Day-One Spark",
+   "tagline": "Ready for Chapter One — on her own terms.",
+   "superpower": "Knowing the right outfit and community make starting half the battle.",
+   "outfit": "athleisure",
+   "rule": {
+    "field": "q5_freq",
+    "eq": "rarely"
+   }
+  },
+  {
+   "id": "covered_chic",
+   "name": "The Covered-Up Chic Queen",
+   "tagline": "Modest cuts, main-character styling.",
+   "superpower": "Proving full coverage and sharp style belong in the same outfit.",
+   "outfit": "covered",
+   "rule": {
+    "any": [
+     {
+      "field": "q12_vibe",
+      "eq": "covered"
+     },
+     {
+      "all": [
+       {
+        "field": "q13_coverage",
+        "eq": "more"
+       },
+       {
+        "field": "q12_vibe",
+        "ne": "classic"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "studio_cafe",
+   "name": "The Studio-to-Café Icon",
+   "tagline": "Matching set on, calendar handled.",
+   "superpower": "Going from Pilates straight to coffee without changing.",
+   "outfit": "studio",
+   "rule": {
+    "any": [
+     {
+      "field": "q12_vibe",
+      "eq": "studio"
+     },
+     {
+      "all": [
+       {
+        "field": "q11_outside",
+        "eq": "few_week"
+       },
+       {
+        "field": "q13_coverage",
+        "eq": "fitted"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "athleisure_pro",
+   "name": "The Everyday Athleisure Pro",
+   "tagline": "Soft comfort, zero effort, wear-anywhere fit.",
+   "superpower": "Turning leggings and an oversized tee into an effortless daily uniform.",
+   "outfit": "athleisure",
+   "rule": {
+    "any": [
+     {
+      "field": "q12_vibe",
+      "eq": "athleisure"
+     },
+     {
+      "field": "q11_outside",
+      "eq": "few_week"
+     }
+    ]
+   }
+  },
+  {
+   "id": "no_fuss_classic",
+   "name": "The No-Fuss Classic",
+   "tagline": "Pure comfort, zero drama.",
+   "superpower": "Real movement, honest sizing, and fabrics that survive 50 washes.",
+   "outfit": "classic",
+   "rule": {
+    "field": "q12_vibe",
+    "eq": "classic"
+   }
+  }
+ ],
+ "screens": [
+  {
+   "id": "S00",
+   "chapter": "home",
+   "kind": "intro",
+   "stage": 1,
+   "title": "Build your Movement Twin",
+   "cta": "Press Start",
+   "next": "S01"
+  },
+  {
+   "id": "S01",
+   "chapter": "home",
+   "kind": "question",
+   "stage": 1,
+   "title": "Choose your player",
+   "fields": [
+    {
+     "key": "q1_mode",
+     "type": "cards",
+     "required": true,
+     "options": [
+      {
+       "value": "self",
+       "label": "I’m playing for myself",
+       "hint": "Women’s Style Lab",
+       "icon": "sparkle"
+      },
+      {
+       "value": "ally",
+       "label": "I’m a man",
+       "hint": "Unlock the 60-sec Ally & Gifting side quest",
+       "icon": "gift"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "field": "q1_mode",
+      "eq": "ally"
+     },
+     "to": "M1"
+    },
+    {
+     "to": "S02"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "chapter": "park",
+   "kind": "avatar",
+   "stage": 1,
+   "hud": "Make your twin",
+   "title": "First, make her look like you",
+   "subtitle": "She changes as you tap.",
+   "fields": [
+    {
+     "key": "av_skin",
+     "type": "swatch",
+     "label": "Skin tone",
+     "required": true,
+     "options": [
+      {
+       "value": "s1",
+       "label": "Fair",
+       "color": "#F3D2B5"
+      },
+      {
+       "value": "s2",
+       "label": "Light",
+       "color": "#E6B98F"
+      },
+      {
+       "value": "s3",
+       "label": "Wheatish",
+       "color": "#CF9A6B"
+      },
+      {
+       "value": "s4",
+       "label": "Medium",
+       "color": "#B07A4E"
+      },
+      {
+       "value": "s5",
+       "label": "Tan",
+       "color": "#8A5A36"
+      },
+      {
+       "value": "s6",
+       "label": "Deep",
+       "color": "#5E3B24"
+      }
+     ]
+    },
+    {
+     "key": "av_hair",
+     "type": "chips",
+     "label": "Hair / headwear",
+     "required": true,
+     "options": [
+      {
+       "value": "ponytail",
+       "label": "High ponytail"
+      },
+      {
+       "value": "bun",
+       "label": "Messy bun"
+      },
+      {
+       "value": "braid",
+       "label": "Side braid"
+      },
+      {
+       "value": "open",
+       "label": "Open / wavy"
+      },
+      {
+       "value": "bob",
+       "label": "Short bob"
+      },
+      {
+       "value": "hijab",
+       "label": "Sports hijab"
+      }
+     ]
+    }
+   ],
+   "next": "S03"
+  },
+  {
+   "id": "S03",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "title": "A little about you",
+   "fields": [
+    {
+     "key": "q2_age",
+     "type": "chips",
+     "label": "Your age",
+     "required": true,
+     "options": [
+      {
+       "value": "u18",
+       "label": "Under 18"
+      },
+      {
+       "value": "18_24",
+       "label": "18–24"
+      },
+      {
+       "value": "25_30",
+       "label": "25–30"
+      },
+      {
+       "value": "31_37",
+       "label": "31–37"
+      },
+      {
+       "value": "38_45",
+       "label": "38–45"
+      },
+      {
+       "value": "46_55",
+       "label": "46–55"
+      },
+      {
+       "value": "55p",
+       "label": "55+"
+      }
+     ]
+    },
+    {
+     "key": "q3_city",
+     "type": "city",
+     "label": "Which city or town do you live in?",
+     "required": true
+    }
+   ],
+   "next": "S03b"
+  },
+  {
+   "id": "S03b",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "title": "How would you describe the city or town you live in?",
+   "fields": [
+    {
+     "key": "q3b_tier",
+     "type": "cards",
+     "required": true,
+     "options": [
+      {
+       "value": "t1",
+       "label": "Major metro / big city",
+       "hint": "Tier 1",
+       "icon": "city"
+      },
+      {
+       "value": "t2",
+       "label": "Fast-growing city",
+       "hint": "Tier 2 · feels close to a metro",
+       "icon": "city"
+      },
+      {
+       "value": "t3",
+       "label": "Smaller city or developing town",
+       "hint": "Tier 3",
+       "icon": "home"
+      },
+      {
+       "value": "small_town",
+       "label": "Small town, semi-urban or rural",
+       "icon": "seedling"
+      }
+     ]
+    }
+   ],
+   "next": "S05"
+  },
+  {
+   "id": "S05",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "title": "How often do you work out, walk for fitness or play a sport?",
+   "fields": [
+    {
+     "key": "q5_freq",
+     "type": "cards",
+     "required": true,
+     "options": [
+      {
+       "value": "most_days",
+       "label": "Most days",
+       "hint": "5+ times a week",
+       "icon": "run"
+      },
+      {
+       "value": "2_4_week",
+       "label": "2–4 times a week",
+       "icon": "kettlebell"
+      },
+      {
+       "value": "few_month",
+       "label": "A few times a month",
+       "icon": "yoga"
+      },
+      {
+       "value": "rarely",
+       "label": "Rarely or not at the moment",
+       "icon": "sofa"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "field": "q5_freq",
+      "eq": "rarely"
+     },
+     "to": "S06B"
+    },
+    {
+     "to": "S07A"
+    }
+   ]
+  },
+  {
+   "id": "S07A",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "branch": "A",
+   "title": "What’s on your routine?",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "q7_activities",
+     "type": "tiles",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "run_walk",
+       "label": "Running or walking",
+       "icon": "run"
+      },
+      {
+       "value": "yoga",
+       "label": "Yoga",
+       "icon": "yoga"
+      },
+      {
+       "value": "pilates",
+       "label": "Pilates",
+       "icon": "pilates"
+      },
+      {
+       "value": "dance",
+       "label": "Dance",
+       "icon": "dance"
+      },
+      {
+       "value": "sports",
+       "label": "Sports",
+       "hint": "Badminton, tennis, etc.",
+       "icon": "racket"
+      },
+      {
+       "value": "home",
+       "label": "Home workouts",
+       "icon": "home"
+      },
+      {
+       "value": "strength",
+       "label": "Strength training",
+       "icon": "kettlebell"
+      },
+      {
+       "value": "weights",
+       "label": "Weight lifting",
+       "icon": "dumbbell"
+      }
+     ]
+    }
+   ],
+   "next": "S08A"
+  },
+  {
+   "id": "S08A",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "branch": "A",
+   "title": "Where do you work out most often?",
+   "fields": [
+    {
+     "key": "q8_venue",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "home",
+       "label": "At home"
+      },
+      {
+       "value": "gym",
+       "label": "Gym or fitness centre"
+      },
+      {
+       "value": "studio",
+       "label": "Studio (yoga, Pilates, dance)"
+      },
+      {
+       "value": "outdoors",
+       "label": "Outdoors (park, track, neighbourhood)"
+      },
+      {
+       "value": "sports_facility",
+       "label": "Sports facility"
+      },
+      {
+       "value": "society_gym",
+       "label": "Gym in my housing society or workplace"
+      },
+      {
+       "value": "other",
+       "label": "Other",
+       "other": "q8_venue_other"
+      }
+     ]
+    }
+   ],
+   "next": "S09"
+  },
+  {
+   "id": "S06B",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "branch": "B",
+   "title": "No judgement — what mostly keeps you from working out?",
+   "fields": [
+    {
+     "key": "q9_barrier",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "time",
+       "label": "Not enough time"
+      },
+      {
+       "value": "energy",
+       "label": "Not enough energy or motivation"
+      },
+      {
+       "value": "dont_enjoy",
+       "label": "I don’t enjoy it"
+      },
+      {
+       "value": "self_conscious",
+       "label": "I feel self-conscious"
+      },
+      {
+       "value": "gym_access",
+       "label": "Gyms and classes are too far or expensive"
+      },
+      {
+       "value": "where_start",
+       "label": "I don’t know where to start"
+      },
+      {
+       "value": "no_clothes",
+       "label": "I don’t have clothes I feel good in"
+      },
+      {
+       "value": "health",
+       "label": "Health or injury"
+      },
+      {
+       "value": "other",
+       "label": "Other",
+       "other": "q9_barrier_other"
+      }
+     ]
+    }
+   ],
+   "next": "S07B"
+  },
+  {
+   "id": "S07B",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "branch": "B",
+   "title": "What would actually help you start?",
+   "fields": [
+    {
+     "key": "q10_spark",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "buddy",
+       "label": "A workout buddy or women-only group"
+      },
+      {
+       "value": "beginner",
+       "label": "Beginner-friendly classes"
+      },
+      {
+       "value": "home",
+       "label": "Workouts I can do at home"
+      },
+      {
+       "value": "clothes",
+       "label": "Clothes that make me feel confident"
+      },
+      {
+       "value": "reminders",
+       "label": "Reminders and motivation"
+      },
+      {
+       "value": "none",
+       "label": "Nothing, I’m happy as I am"
+      }
+     ]
+    }
+   ],
+   "next": "S09"
+  },
+  {
+   "id": "S09",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "hud": "Mirror Moment",
+   "title": "Pick your vibe",
+   "subtitle": "Tap the outfit closest to real-life you.",
+   "note": "Free Wardrobe Mode unlocks at the end to try on every outfit!",
+   "fields": [
+    {
+     "key": "q12_vibe",
+     "type": "cards",
+     "layout": "grid",
+     "required": true,
+     "options": [
+      {
+       "value": "covered",
+       "label": "Covered-up chic",
+       "hint": "Oversized extra-long tee, relaxed layers",
+       "icon": "outfit_covered"
+      },
+      {
+       "value": "athleisure",
+       "label": "Casual athleisure",
+       "hint": "Leggings & oversized tee",
+       "icon": "outfit_athleisure"
+      },
+      {
+       "value": "classic",
+       "label": "Classic sport",
+       "hint": "Track pants & loose tee",
+       "icon": "outfit_classic"
+      },
+      {
+       "value": "studio",
+       "label": "Studio-to-Café set",
+       "hint": "Put-together fitted co-ord",
+       "icon": "outfit_studio"
+      }
+     ]
+    }
+   ],
+   "next": "S10"
+  },
+  {
+   "id": "S10",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "title": "Preferred workout coverage",
+   "fields": [
+    {
+     "key": "q13_coverage",
+     "type": "cards",
+     "required": true,
+     "options": [
+      {
+       "value": "more",
+       "label": "More coverage",
+       "hint": "Extra-long tees, full sleeves, relaxed fits",
+       "icon": "tee"
+      },
+      {
+       "value": "fitted",
+       "label": "Fitted & sculpted",
+       "icon": "leggings"
+      },
+      {
+       "value": "mix",
+       "label": "A mix",
+       "icon": "shuffle"
+      },
+      {
+       "value": "depends",
+       "label": "Depends on the place",
+       "icon": "pin"
+      }
+     ]
+    }
+   ],
+   "next": "S10b"
+  },
+  {
+   "id": "S10b",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "title": "When choosing how covered-up or fitted your workout clothes should be, what influences you most?",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "q10b_influence",
+     "type": "chips",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "comfort",
+       "label": "My own personal comfort & style preference"
+      },
+      {
+       "value": "place",
+       "label": "Where I’m working out (mixed-gender gyms, parks, public spaces)"
+      },
+      {
+       "value": "family",
+       "label": "Family expectations or household comfort"
+      },
+      {
+       "value": "culture",
+       "label": "Cultural or religious norms"
+      },
+      {
+       "value": "self_conscious",
+       "label": "Feeling self-conscious about my body"
+      },
+      {
+       "value": "weather",
+       "label": "Weather or sun protection"
+      },
+      {
+       "value": "dont_think",
+       "label": "I don’t really think about coverage — I wear whatever works",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S11"
+  },
+  {
+   "id": "S11",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "title": "Colours you actually wear",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "q17_colours",
+     "type": "swatch",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "neutrals",
+       "label": "Neutrals",
+       "hint": "Black, grey, beige",
+       "color": "#8E8A86"
+      },
+      {
+       "value": "pastels",
+       "label": "Pastels",
+       "color": "#F2C9D2"
+      },
+      {
+       "value": "bold",
+       "label": "Bold & bright",
+       "color": "#D9442F"
+      },
+      {
+       "value": "earthy",
+       "label": "Earthy tones",
+       "color": "#A86B43"
+      },
+      {
+       "value": "prints",
+       "label": "Prints",
+       "color": "pattern"
+      },
+      {
+       "value": "mix",
+       "label": "I mix everything",
+       "color": "rainbow",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S12"
+  },
+  {
+   "id": "S12",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "game": "smash",
+   "hud": "Hammer Smash",
+   "title": "Smash your top 3 activewear pet peeves",
+   "subtitle": "Tap a crate — your twin dashes over and smashes it.",
+   "fields": [
+    {
+     "key": "q15_peeves",
+     "type": "smash",
+     "multi": true,
+     "max": 3,
+     "required": true,
+     "options": [
+      {
+       "value": "size_fit",
+       "label": "Hard to find my size/fit",
+       "short": "Size & fit"
+      },
+      {
+       "value": "waistband",
+       "label": "Waistband rolls down, slips or digs in",
+       "short": "Rolling waistband"
+      },
+      {
+       "value": "ride_up",
+       "label": "Bottoms ride up",
+       "short": "Bottoms ride up"
+      },
+      {
+       "value": "see_through",
+       "label": "Fabric turns see-through when I bend or squat",
+       "short": "See-through squats"
+      },
+      {
+       "value": "hot",
+       "label": "Too hot or traps sweat",
+       "short": "Traps sweat"
+      },
+      {
+       "value": "sweat_marks",
+       "label": "Shows sweat marks",
+       "short": "Sweat marks"
+      },
+      {
+       "value": "support",
+       "label": "Not enough support",
+       "short": "Weak support"
+      },
+      {
+       "value": "chafing",
+       "label": "Rubbing, chafing or itchy tags",
+       "short": "Chafing tags"
+      },
+      {
+       "value": "coverage",
+       "label": "Not enough coverage",
+       "short": "Low coverage"
+      },
+      {
+       "value": "pills",
+       "label": "Loses shape, pills or fades after washing",
+       "short": "Pills & fades"
+      },
+      {
+       "value": "pockets",
+       "label": "No useful pockets",
+       "short": "No pockets"
+      },
+      {
+       "value": "boring",
+       "label": "Styles feel boring",
+       "short": "Boring styles"
+      },
+      {
+       "value": "none",
+       "label": "None of these",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S12b"
+  },
+  {
+   "id": "S12b",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "sensitive": true,
+   "title": "Real bodies change week to week",
+   "subtitle": "Do any of these affect what feels comfortable to wear? Optional.",
+   "fields": [
+    {
+     "key": "q12b_body",
+     "type": "chips",
+     "multi": true,
+     "required": false,
+     "options": [
+      {
+       "value": "periods",
+       "label": "Period days, bloating or cramps"
+      },
+      {
+       "value": "pregnancy",
+       "label": "Pregnancy, postpartum or nursing"
+      },
+      {
+       "value": "heat",
+       "label": "Hot flashes or sudden overheating"
+      },
+      {
+       "value": "joints",
+       "label": "Knee, back, shoulder or joint stiffness"
+      },
+      {
+       "value": "skin",
+       "label": "Sensitive skin or chafing"
+      },
+      {
+       "value": "none",
+       "label": "None of these / prefer not to say",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "field": "q12b_body",
+      "includesAny": [
+       "periods",
+       "pregnancy",
+       "heat",
+       "joints",
+       "skin"
+      ]
+     },
+     "to": "S12c"
+    },
+    {
+     "to": "S13"
+    }
+   ]
+  },
+  {
+   "id": "S12c",
+   "chapter": "trial",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "sensitive": true,
+   "title": "What would help most on those days?",
+   "subtitle": "Pick all that apply",
+   "variantFrom": {
+    "field": "q12b_body",
+    "priority": [
+     "pregnancy",
+     "heat",
+     "joints",
+     "periods",
+     "skin"
+    ]
+   },
+   "variants": {
+    "pregnancy": {
+     "key": "q12c_pregnancy",
+     "options": [
+      {
+       "value": "adjust_waist",
+       "label": "Gently adjusting waistbands"
+      },
+      {
+       "value": "nursing_bra",
+       "label": "Easy nursing, wire-free bras"
+      },
+      {
+       "value": "core",
+       "label": "Gentle core support"
+      },
+      {
+       "value": "modest_layers",
+       "label": "Breathable modest layers"
+      }
+     ]
+    },
+    "heat": {
+     "key": "q12c_heat",
+     "options": [
+      {
+       "value": "mesh",
+       "label": "Featherweight cooling mesh"
+      },
+      {
+       "value": "quick_dry",
+       "label": "Instant sweat-drying, anti-odour"
+      },
+      {
+       "value": "zero_cling",
+       "label": "Zero-cling fits"
+      },
+      {
+       "value": "zip_layers",
+       "label": "Easy-off zip layers"
+      }
+     ]
+    },
+    "joints": {
+     "key": "q12c_joints",
+     "options": [
+      {
+       "value": "front_zip",
+       "label": "Easy-on front-zip / back-clasp bras"
+      },
+      {
+       "value": "compression",
+       "label": "Gentle supportive compression"
+      },
+      {
+       "value": "wide_waist",
+       "label": "Wide pull-on waistbands"
+      },
+      {
+       "value": "none",
+       "label": "No changes needed",
+       "exclusive": true
+      }
+     ]
+    },
+    "periods": {
+     "key": "q12c_periods",
+     "options": [
+      {
+       "value": "zero_dig",
+       "label": "Soft zero-dig waistband"
+      },
+      {
+       "value": "longer_tops",
+       "label": "Longer tummy-skimming tops"
+      },
+      {
+       "value": "dark_bottoms",
+       "label": "Dark, leak-confident bottoms"
+      },
+      {
+       "value": "loose",
+       "label": "Loose, non-cling fits"
+      },
+      {
+       "value": "skip",
+       "label": "I skip activewear those days",
+       "exclusive": true
+      }
+     ]
+    },
+    "skin": {
+     "key": "q12c_skin",
+     "options": [
+      {
+       "value": "flatlock",
+       "label": "Flat, seamless stitching"
+      },
+      {
+       "value": "tagless",
+       "label": "Printed, tag-free labels"
+      },
+      {
+       "value": "soft_natural",
+       "label": "Soft, natural-feel fabric"
+      },
+      {
+       "value": "anti_chafe",
+       "label": "Longer anti-chafe leg lengths"
+      }
+     ]
+    }
+   },
+   "fields": [
+    {
+     "key": "$variant",
+     "type": "chips",
+     "multi": true,
+     "required": true
+    }
+   ],
+   "next": "S13"
+  },
+  {
+   "id": "S13",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "game": "flags",
+   "hud": "Fabric Radar",
+   "title": "Pick your top 2 non-negotiables",
+   "subtitle": "Tap 2 green flags (must-haves) — and, if you like, 1 red flag you care about least.",
+   "fields": [
+    {
+     "key": "q16_flags",
+     "type": "flags",
+     "required": true,
+     "green": 2,
+     "red": 1,
+     "items": [
+      {
+       "value": "opaque",
+       "label": "Fabric that isn’t see-through",
+       "short": "Squat-proof"
+      },
+      {
+       "value": "wirefree_support",
+       "label": "Support without underwire",
+       "short": "Wire-free support"
+      },
+      {
+       "value": "shape_stretch",
+       "label": "Stretch that keeps its shape",
+       "short": "Keeps its shape"
+      },
+      {
+       "value": "heat_sweat",
+       "label": "Handles sweat and Indian heat",
+       "short": "Beats the heat"
+      },
+      {
+       "value": "flattering",
+       "label": "Flattering fit",
+       "short": "Flattering fit"
+      },
+      {
+       "value": "soft",
+       "label": "Soft feel",
+       "short": "Soft feel"
+      }
+     ]
+    }
+   ],
+   "next": "S13RH"
+  },
+  {
+   "id": "S13RH",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "check": "attention",
+   "title": "Whoa, a quick game glitch!",
+   "subtitle": "To keep your twin moving, ignore the other buttons and tap Mango below.",
+   "fields": [
+    {
+     "key": "attn_check",
+     "type": "chips",
+     "shuffle": true,
+     "required": true,
+     "correct": "mango",
+     "options": [
+      {
+       "value": "chai",
+       "label": "Chai"
+      },
+      {
+       "value": "mango",
+       "label": "Mango"
+      },
+      {
+       "value": "umbrella",
+       "label": "Umbrella"
+      },
+      {
+       "value": "samosa",
+       "label": "Samosa"
+      }
+     ]
+    }
+   ],
+   "next": "S14"
+  },
+  {
+   "id": "S14",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "title": "Out and about",
+   "fields": [
+    {
+     "key": "q11_outside",
+     "type": "chips",
+     "label": "How often do you wear activewear outside a workout?",
+     "required": true,
+     "options": [
+      {
+       "value": "few_week",
+       "label": "A few times a week"
+      },
+      {
+       "value": "rarely",
+       "label": "Rarely"
+      },
+      {
+       "value": "never",
+       "label": "Never"
+      }
+     ]
+    },
+    {
+     "key": "q18_size",
+     "type": "chips",
+     "label": "Do you usually find your size in activewear brands?",
+     "required": true,
+     "options": [
+      {
+       "value": "always",
+       "label": "Always"
+      },
+      {
+       "value": "sometimes",
+       "label": "Sometimes"
+      },
+      {
+       "value": "rarely",
+       "label": "Rarely"
+      }
+     ]
+    }
+   ],
+   "next": "S16"
+  },
+  {
+   "id": "S16",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "honest",
+   "hud": "Honest Reality Mode",
+   "title": "Real-life prices",
+   "subtitle": "Pick one price on each tag.",
+   "fields": [
+    {
+     "key": "q20_spend",
+     "type": "price",
+     "art": "tag",
+     "label": "What you usually spend on ONE activewear piece",
+     "required": true,
+     "options": [
+      {
+       "value": "u500",
+       "label": "Under ₹500"
+      },
+      {
+       "value": "500_999",
+       "label": "₹500–999"
+      },
+      {
+       "value": "1000_1499",
+       "label": "₹1,000–1,499"
+      },
+      {
+       "value": "1500_1999",
+       "label": "₹1,500–1,999"
+      },
+      {
+       "value": "2000_2999",
+       "label": "₹2,000–2,999"
+      },
+      {
+       "value": "3000p",
+       "label": "₹3,000+"
+      },
+      {
+       "value": "none_yet",
+       "label": "I haven’t bought activewear yet"
+      }
+     ]
+    },
+    {
+     "key": "q21_bra",
+     "type": "price",
+     "art": "bra",
+     "label": "A fair price for a supportive, wire-free sports bra",
+     "required": true,
+     "options": [
+      {
+       "value": "u500",
+       "label": "Under ₹500"
+      },
+      {
+       "value": "500_999",
+       "label": "₹500–999"
+      },
+      {
+       "value": "1000_1499",
+       "label": "₹1,000–1,499"
+      },
+      {
+       "value": "1500_1999",
+       "label": "₹1,500–1,999"
+      },
+      {
+       "value": "2000_2999",
+       "label": "₹2,000–2,999"
+      },
+      {
+       "value": "3000p",
+       "label": "₹3,000+"
+      },
+      {
+       "value": "wouldnt",
+       "label": "I wouldn’t buy this"
+      }
+     ]
+    },
+    {
+     "key": "q22_leggings",
+     "type": "price",
+     "art": "leggings",
+     "label": "A fair price for comfortable, squat-proof leggings",
+     "required": true,
+     "options": [
+      {
+       "value": "u500",
+       "label": "Under ₹500"
+      },
+      {
+       "value": "500_999",
+       "label": "₹500–999"
+      },
+      {
+       "value": "1000_1499",
+       "label": "₹1,000–1,499"
+      },
+      {
+       "value": "1500_1999",
+       "label": "₹1,500–1,999"
+      },
+      {
+       "value": "2000_2999",
+       "label": "₹2,000–2,999"
+      },
+      {
+       "value": "3000p",
+       "label": "₹3,000+"
+      },
+      {
+       "value": "wouldnt",
+       "label": "I wouldn’t buy this"
+      }
+     ]
+    },
+    {
+     "key": "q23_coord",
+     "type": "price",
+     "art": "coord",
+     "label": "A fair price for a matching activewear set (top + bottom)",
+     "required": true,
+     "options": [
+      {
+       "value": "u1000",
+       "label": "Under ₹1,000"
+      },
+      {
+       "value": "1000_1499",
+       "label": "₹1,000–1,499"
+      },
+      {
+       "value": "1500_1999",
+       "label": "₹1,500–1,999"
+      },
+      {
+       "value": "2000_2999",
+       "label": "₹2,000–2,999"
+      },
+      {
+       "value": "3000_3999",
+       "label": "₹3,000–3,999"
+      },
+      {
+       "value": "4000p",
+       "label": "₹4,000+"
+      },
+      {
+       "value": "wouldnt",
+       "label": "I wouldn’t buy this"
+      }
+     ]
+    }
+   ],
+   "next": "S17a"
+  },
+  {
+   "id": "S17a",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "title": "Who usually pays when you buy activewear or workout clothes?",
+   "fields": [
+    {
+     "key": "q17a_payer",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "self",
+       "label": "I pay for it myself"
+      },
+      {
+       "value": "parents",
+       "label": "My parents / family"
+      },
+      {
+       "value": "partner",
+       "label": "My husband / partner"
+      },
+      {
+       "value": "shared",
+       "label": "Shared household budget"
+      },
+      {
+       "value": "gifted",
+       "label": "It’s mostly gifted to me"
+      }
+     ]
+    }
+   ],
+   "next": "S17"
+  },
+  {
+   "id": "S17",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "title": "How you shop",
+   "fields": [
+    {
+     "key": "q24_channels",
+     "type": "chips",
+     "multi": true,
+     "label": "Where do you shop for activewear?",
+     "required": true,
+     "options": [
+      {
+       "value": "brand_site",
+       "label": "Brand websites"
+      },
+      {
+       "value": "myntra_ajio",
+       "label": "Myntra or Ajio"
+      },
+      {
+       "value": "amazon_nykaa",
+       "label": "Amazon or Nykaa"
+      },
+      {
+       "value": "stores",
+       "label": "Stores and malls"
+      },
+      {
+       "value": "local",
+       "label": "Local markets"
+      },
+      {
+       "value": "instagram",
+       "label": "Instagram shops"
+      }
+     ]
+    },
+    {
+     "key": "q26_trust",
+     "type": "chips",
+     "multi": true,
+     "label": "What makes you trust a new brand?",
+     "required": true,
+     "options": [
+      {
+       "value": "price",
+       "label": "Price"
+      },
+      {
+       "value": "friend",
+       "label": "A friend recommends it"
+      },
+      {
+       "value": "ig_creator",
+       "label": "Instagram ad or creator"
+      },
+      {
+       "value": "size_range",
+       "label": "Fit and size range"
+      },
+      {
+       "value": "fabric_claims",
+       "label": "Fabric claims"
+      },
+      {
+       "value": "trusted_store",
+       "label": "A store I trust stocks it"
+      }
+     ]
+    }
+   ],
+   "next": "S17b"
+  },
+  {
+   "id": "S17b",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "eyebrow": "Step 1 of 2",
+   "title": "Brands you currently wear or buy",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "q27a_wear",
+     "type": "tiles",
+     "layout": "grid3",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "zivame",
+       "label": "Zivame (Zelocity)"
+      },
+      {
+       "value": "enamor",
+       "label": "Enamor"
+      },
+      {
+       "value": "jockey",
+       "label": "Jockey"
+      },
+      {
+       "value": "clovia",
+       "label": "Clovia"
+      },
+      {
+       "value": "hrx",
+       "label": "HRX"
+      },
+      {
+       "value": "performax",
+       "label": "Performax"
+      },
+      {
+       "value": "decathlon",
+       "label": "Decathlon"
+      },
+      {
+       "value": "blissclub",
+       "label": "BlissClub"
+      },
+      {
+       "value": "cultfit",
+       "label": "Cult.fit"
+      },
+      {
+       "value": "nike",
+       "label": "Nike"
+      },
+      {
+       "value": "adidas",
+       "label": "Adidas"
+      },
+      {
+       "value": "puma",
+       "label": "Puma"
+      },
+      {
+       "value": "reebok",
+       "label": "Reebok"
+      },
+      {
+       "value": "skechers",
+       "label": "Skechers"
+      },
+      {
+       "value": "hm_zara",
+       "label": "H&M / Zara"
+      },
+      {
+       "value": "lululemon",
+       "label": "Lululemon"
+      },
+      {
+       "value": "local",
+       "label": "Local / Unbranded"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      },
+      {
+       "value": "none",
+       "label": "None of these",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S17c"
+  },
+  {
+   "id": "S17c",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "mode": "calm",
+   "eyebrow": "Step 2 of 2",
+   "title": "Brands you like or aspire to wear",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "q27b_aspire",
+     "type": "tiles",
+     "layout": "grid3",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "zivame",
+       "label": "Zivame (Zelocity)"
+      },
+      {
+       "value": "enamor",
+       "label": "Enamor"
+      },
+      {
+       "value": "jockey",
+       "label": "Jockey"
+      },
+      {
+       "value": "clovia",
+       "label": "Clovia"
+      },
+      {
+       "value": "hrx",
+       "label": "HRX"
+      },
+      {
+       "value": "performax",
+       "label": "Performax"
+      },
+      {
+       "value": "decathlon",
+       "label": "Decathlon"
+      },
+      {
+       "value": "blissclub",
+       "label": "BlissClub"
+      },
+      {
+       "value": "cultfit",
+       "label": "Cult.fit"
+      },
+      {
+       "value": "nike",
+       "label": "Nike"
+      },
+      {
+       "value": "adidas",
+       "label": "Adidas"
+      },
+      {
+       "value": "puma",
+       "label": "Puma"
+      },
+      {
+       "value": "reebok",
+       "label": "Reebok"
+      },
+      {
+       "value": "skechers",
+       "label": "Skechers"
+      },
+      {
+       "value": "hm_zara",
+       "label": "H&M / Zara"
+      },
+      {
+       "value": "lululemon",
+       "label": "Lululemon"
+      },
+      {
+       "value": "local",
+       "label": "Local / Unbranded"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      },
+      {
+       "value": "none",
+       "label": "None of these",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S18"
+  },
+  {
+   "id": "S18",
+   "chapter": "track",
+   "kind": "question",
+   "stage": 1,
+   "hud": "Your squad",
+   "title": "Would you join free women-only fitness meet-ups in your city?",
+   "subtitle": "Pick all that apply",
+   "cta": "Reveal my Movement Twin",
+   "fields": [
+    {
+     "key": "q30_meetups",
+     "type": "chips",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "city_runs",
+       "label": "Group runs"
+      },
+      {
+       "value": "pilates",
+       "label": "Pilates sessions"
+      },
+      {
+       "value": "gym",
+       "label": "Gym sessions"
+      },
+      {
+       "value": "online",
+       "label": "Online only, please"
+      },
+      {
+       "value": "not_my_thing",
+       "label": "Not my thing",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "S19"
+  },
+  {
+   "id": "S19",
+   "chapter": "track",
+   "kind": "payoff",
+   "stage": 1,
+   "completesStage": 1,
+   "title": "Your Movement Twin",
+   "next": "S20"
+  },
+  {
+   "id": "S20",
+   "chapter": "track",
+   "kind": "question",
+   "stage": 2,
+   "eyebrow": "Bonus round · 30 sec",
+   "hud": "Bonus round",
+   "title": "Which post would make you stop scrolling?",
+   "fields": [
+    {
+     "key": "q29_adhook",
+     "type": "cards",
+     "layout": "grid",
+     "required": false,
+     "options": [
+      {
+       "value": "real_women",
+       "label": "Real, unfiltered women",
+       "icon": "ad_real"
+      },
+      {
+       "value": "athlete",
+       "label": "Serious athlete",
+       "icon": "ad_athlete"
+      },
+      {
+       "value": "community",
+       "label": "Friends at a community run",
+       "icon": "ad_community"
+      },
+      {
+       "value": "product",
+       "label": "Clean fabric / product shots",
+       "icon": "ad_product"
+      }
+     ]
+    },
+    {
+     "key": "q28_love",
+     "type": "text",
+     "label": "Your favourite activewear brand — and why?",
+     "required": false,
+     "maxLength": 200
+    }
+   ],
+   "next": "S21"
+  },
+  {
+   "id": "S21",
+   "chapter": "track",
+   "kind": "question",
+   "stage": 2,
+   "lead": true,
+   "completesStage": 2,
+   "title": "Be brutally honest",
+   "fields": [
+    {
+     "key": "q32_honest",
+     "type": "text",
+     "label": "What’s the ONE thing no activewear brand gets right for you?",
+     "required": false,
+     "maxLength": 400
+    },
+    {
+     "key": "q33_source",
+     "type": "chips",
+     "label": "How did you find this game?",
+     "required": false,
+     "hideIfAttributed": true,
+     "options": [
+      {
+       "value": "instagram",
+       "label": "Instagram"
+      },
+      {
+       "value": "whatsapp",
+       "label": "WhatsApp"
+      },
+      {
+       "value": "friend",
+       "label": "A friend"
+      },
+      {
+       "value": "other",
+       "label": "Other"
+      }
+     ]
+    }
+   ],
+   "cta": "Finish",
+   "next": "END"
+  },
+  {
+   "id": "M1",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "eyebrow": "Ally side quest · 60 sec",
+   "hud": "Ally Quest",
+   "title": "Who would you shop for or encourage to stay active?",
+   "fields": [
+    {
+     "key": "m1_women",
+     "type": "chips",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "partner",
+       "label": "Wife / partner"
+      },
+      {
+       "value": "sister",
+       "label": "Sister"
+      },
+      {
+       "value": "mother",
+       "label": "Mother"
+      },
+      {
+       "value": "friend",
+       "label": "Girlfriend / friend"
+      },
+      {
+       "value": "curious",
+       "label": "Just curious",
+       "exclusive": true
+      }
+     ]
+    },
+    {
+     "key": "q2_age",
+     "type": "chips",
+     "label": "Your age",
+     "required": true,
+     "options": [
+      {
+       "value": "u18",
+       "label": "Under 18"
+      },
+      {
+       "value": "18_24",
+       "label": "18–24"
+      },
+      {
+       "value": "25_30",
+       "label": "25–30"
+      },
+      {
+       "value": "31_37",
+       "label": "31–37"
+      },
+      {
+       "value": "38_45",
+       "label": "38–45"
+      },
+      {
+       "value": "46_55",
+       "label": "46–55"
+      },
+      {
+       "value": "55p",
+       "label": "55+"
+      }
+     ]
+    },
+    {
+     "key": "q3_city",
+     "type": "city",
+     "label": "Your city",
+     "required": true
+    }
+   ],
+   "next": "M2"
+  },
+  {
+   "id": "M2",
+   "chapter": "park",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "title": "Ever gifted activewear? If not, what stops you?",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "m2_gift_friction",
+     "type": "chips",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "yes",
+       "label": "Yes, I have"
+      },
+      {
+       "value": "size",
+       "label": "Unsure of size"
+      },
+      {
+       "value": "coverage",
+       "label": "Unsure of coverage"
+      },
+      {
+       "value": "brand_trust",
+       "label": "Brand trust"
+      },
+      {
+       "value": "exchange",
+       "label": "Hard to exchange"
+      },
+      {
+       "value": "never_thought",
+       "label": "Never thought of it"
+      }
+     ]
+    }
+   ],
+   "next": "M3"
+  },
+  {
+   "id": "M3",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "mode": "honest",
+   "title": "Right gifting budget for a quality activewear set?",
+   "fields": [
+    {
+     "key": "m3_budget",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "u1000",
+       "label": "Under ₹1,000"
+      },
+      {
+       "value": "1000_1499",
+       "label": "₹1,000–1,499"
+      },
+      {
+       "value": "1500_2499",
+       "label": "₹1,500–2,499"
+      },
+      {
+       "value": "2500_3499",
+       "label": "₹2,500–3,499"
+      },
+      {
+       "value": "3500p",
+       "label": "₹3,500+"
+      }
+     ]
+    }
+   ],
+   "next": "M4"
+  },
+  {
+   "id": "M4",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "title": "What would make you gift activewear?",
+   "fields": [
+    {
+     "key": "m4_features",
+     "type": "chips",
+     "multi": true,
+     "max": 2,
+     "required": true,
+     "options": [
+      {
+       "value": "gift_link",
+       "label": "“She picks size/colour” gift link"
+      },
+      {
+       "value": "exchange",
+       "label": "Free instant exchange"
+      },
+      {
+       "value": "coverage_photos",
+       "label": "Coverage photos"
+      },
+      {
+       "value": "packaging",
+       "label": "Gift packaging"
+      },
+      {
+       "value": "cod_reviews",
+       "label": "COD + reviews"
+      }
+     ]
+    }
+   ],
+   "next": "M5"
+  },
+  {
+   "id": "M5",
+   "chapter": "street",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "title": "What holds the women in your family back from fitness?",
+   "fields": [
+    {
+     "key": "m5_household",
+     "type": "chips",
+     "multi": true,
+     "max": 2,
+     "required": true,
+     "options": [
+      {
+       "value": "time",
+       "label": "No time"
+      },
+      {
+       "value": "safe_spaces",
+       "label": "No safe or women-only gyms / groups"
+      },
+      {
+       "value": "clothes",
+       "label": "No comfortable, well-covered clothes"
+      },
+      {
+       "value": "partner",
+       "label": "No workout partner"
+      },
+      {
+       "value": "already",
+       "label": "They already work out regularly",
+       "exclusive": true
+      }
+     ]
+    }
+   ],
+   "next": "M6"
+  },
+  {
+   "id": "M6",
+   "chapter": "track",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "title": "Which activewear brands do you trust?",
+   "subtitle": "Pick all that apply",
+   "fields": [
+    {
+     "key": "m6_trust",
+     "type": "tiles",
+     "layout": "grid3",
+     "multi": true,
+     "required": true,
+     "options": [
+      {
+       "value": "decathlon",
+       "label": "Decathlon"
+      },
+      {
+       "value": "jockey",
+       "label": "Jockey"
+      },
+      {
+       "value": "zivame",
+       "label": "Zivame"
+      },
+      {
+       "value": "enamor",
+       "label": "Enamor"
+      },
+      {
+       "value": "hrx",
+       "label": "HRX"
+      },
+      {
+       "value": "nike",
+       "label": "Nike"
+      },
+      {
+       "value": "adidas",
+       "label": "Adidas"
+      },
+      {
+       "value": "puma",
+       "label": "Puma"
+      },
+      {
+       "value": "cultfit",
+       "label": "Cult.fit"
+      },
+      {
+       "value": "blissclub",
+       "label": "BlissClub"
+      },
+      {
+       "value": "local",
+       "label": "Local / Unbranded"
+      }
+     ]
+    }
+   ],
+   "next": "M7"
+  },
+  {
+   "id": "M7",
+   "chapter": "track",
+   "kind": "question",
+   "stage": 1,
+   "segment": "male_side_quest",
+   "title": "We’re launching women-first. Interested if we ever dropped a men’s line later?",
+   "fields": [
+    {
+     "key": "m7_mens_line",
+     "type": "chips",
+     "required": true,
+     "options": [
+      {
+       "value": "yes",
+       "label": "Yes, definitely"
+      },
+      {
+       "value": "maybe",
+       "label": "Maybe"
+      },
+      {
+       "value": "no",
+       "label": "Not really"
+      }
+     ]
+    }
+   ],
+   "next": "MPASS"
+  },
+  {
+   "id": "MPASS",
+   "chapter": "track",
+   "kind": "allyPass",
+   "stage": 1,
+   "completesStage": 1,
+   "segment": "male_side_quest",
+   "lead": true,
+   "title": "Founding Ally Pass",
+   "next": "END"
+  },
+  {
+   "id": "END",
+   "chapter": "track",
+   "kind": "end",
+   "stage": 2,
+   "title": "Game complete — thank you!"
+  }
+ ]
+}
