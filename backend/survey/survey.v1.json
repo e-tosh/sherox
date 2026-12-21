@@ -37,7 +37,8 @@
  "quality": {
   "speederStage1Seconds": {
    "women_core": 40,
-   "male_side_quest": 15
+   "male_side_quest": 15,
+   "women_short": 18
   },
   "quickTap": {
    "screen": "S13",
@@ -221,9 +222,39 @@
      "to": "M1"
     },
     {
-     "to": "S02"
+     "to": "S01b"
     }
    ]
+  },
+  {
+   "id": "S01b",
+   "chapter": "home",
+   "kind": "question",
+   "stage": 1,
+   "title": "Short or detailed?",
+   "fields": [
+    {
+     "key": "q0_length",
+     "type": "cards",
+     "required": true,
+     "label": "Survey length chosen",
+     "options": [
+      {
+       "value": "short",
+       "label": "Quick",
+       "hint": "About 1 minute · the essentials",
+       "icon": "spark"
+      },
+      {
+       "value": "full",
+       "label": "Detailed",
+       "hint": "About 3 minutes · shape every detail",
+       "icon": "sparkle"
+      }
+     ]
+    }
+   ],
+   "next": "S02"
   },
   {
    "id": "S02",
@@ -357,7 +388,18 @@
      "required": true
     }
    ],
-   "next": "S03b"
+   "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S05"
+    },
+    {
+     "to": "S03b"
+    }
+   ]
   },
   {
    "id": "S03b",
@@ -436,6 +478,13 @@
     }
    ],
    "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S09"
+    },
     {
      "if": {
       "field": "q5_freq",
@@ -734,7 +783,18 @@
      ]
     }
    ],
-   "next": "S10b"
+   "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S11"
+    },
+    {
+     "to": "S10b"
+    }
+   ]
   },
   {
    "id": "S10b",
@@ -921,7 +981,18 @@
      ]
     }
    ],
-   "next": "S12b"
+   "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S13"
+    },
+    {
+     "to": "S12b"
+    }
+   ]
   },
   {
    "id": "S12b",
@@ -1215,7 +1286,18 @@
      ]
     }
    ],
-   "next": "S14"
+   "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S16"
+    },
+    {
+     "to": "S14"
+    }
+   ]
   },
   {
    "id": "S14",
@@ -1427,7 +1509,18 @@
      ]
     }
    ],
-   "next": "S17a"
+   "next": [
+    {
+     "if": {
+      "field": "q0_length",
+      "eq": "short"
+     },
+     "to": "S18"
+    },
+    {
+     "to": "S17a"
+    }
+   ]
   },
   {
    "id": "S17a",

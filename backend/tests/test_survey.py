@@ -4,7 +4,7 @@ from app import survey as sv
 from app.cli import _random_answers
 
 BASE = {
-    "q1_mode": "self", "av_skin": "s3", "av_hair": "hijab", "q2_age": "25_30", "q3_city": "Pune", "q3b_tier": "t2",
+    "q1_mode": "self", "q0_length": "full", "av_skin": "s3", "av_hair": "hijab", "q2_age": "25_30", "q3_city": "Pune", "q3b_tier": "t2",
     "q5_freq": "2_4_week", "q7_activities": ["yoga", "run_walk"], "q8_venue": "gym",
     "q12_vibe": "athleisure", "q13_coverage": "mix", "q10b_influence": ["comfort", "weather"], "q17_colours": ["neutrals"],
     "q15_peeves": ["see_through", "hot", "ride_up"], "q12b_body": ["none"],
@@ -26,7 +26,7 @@ def test_every_next_points_to_a_real_screen():
 
 def test_branch_a_path():
     path = sv.walk(BASE, 1)
-    assert path[:6] == ["S00", "S01", "S02", "S03", "S03b", "S05"]
+    assert path[:7] == ["S00", "S01", "S01b", "S02", "S03", "S03b", "S05"]
     assert "S07A" in path and "S06B" not in path and "S12c" not in path
     assert path[-1] == "S19"
 
@@ -174,3 +174,12 @@ def test_channel_of():
     assert sv.channel_of("ABCD1234", {"utm_source": "ig"}) == "instagram"  # tracked link wins
     assert sv.channel_of(None, {"utm_source": "newsletter"}) == "other"
     assert sv.channel_of(None, {}) == "direct"
+
+
+def test_short_path_skips_the_detail_screens():
+    a = {**BASE, "q0_length": "short"}
+    path = sv.walk(a, 1)
+    assert path == ["S00", "S01", "S01b", "S02", "S03", "S05", "S09", "S10", "S11", "S12", "S13", "S13RH", "S16", "S18", "S19"]
+    short = {k: v for k, v in a.items() if k not in ("q3b_tier", "q7_activities", "q8_venue", "q10b_influence", "q12b_body", "q11_outside", "q18_size", "q17a_payer", "q24_channels", "q26_trust", "q27a_wear", "q27b_aspire")}
+    assert sv.validate(short, 1, False).errors == []
+    assert sv.speeder_threshold("women_core", "short") < sv.speeder_threshold("women_core", "full")

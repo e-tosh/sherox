@@ -10,14 +10,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/outfit": "^5.3.1",
-    "lucide": "^1.91.0"
+    "lucide": "^1.91.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

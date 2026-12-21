@@ -3,11 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#a9d5e2" />
-    <meta name="description" content="Build your Movement Twin — a 3-minute game that helps design activewear for Indian fits and weather." />
+    <meta name="theme-color" content="#0A0A0B" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Build your Movement Twin — a quick game that helps design activewear for Indian fits and weather." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Build your Movement Twin" />
-    <meta property="og:description" content="A 3-minute pixel game. Make your twin, smash your activewear pet peeves, get your story card." />
+    <meta property="og:description" content="A quick game. Make your twin, smash your activewear pet peeves, get your story card." />
     <meta property="og:image" content="/src/play/share/preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -15,44 +19,29 @@
     <link rel="icon" type="image/png" href="/src/play/share/icon.png" />
     <link rel="apple-touch-icon" href="/src/play/share/icon.png" />
     <title>Build your Movement Twin</title>
-    <!-- Here and not in game.css, so the outline of the game shows before anything else has downloaded. -->
+    <!-- Here and not in game.css, so the page has its colour before anything else has downloaded. -->
     <style>
-      #boot{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(#d3eaf1,#ffeee0 58%,#f7dcc8);transition:opacity .35s;font:600 16px/1.3 system-ui,sans-serif;color:#7a4a40;--s:#fffaf4;--p:8%}
+      #boot{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:16px;background:#0A0A0B;color:#F3F1EC;font:600 12px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;transition:opacity .3s}
       #boot.gone{opacity:0;pointer-events:none}
-      #boot .in{height:100%;max-width:430px;margin:0 auto;padding:14px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
-      #boot i{display:block;flex:none;border-radius:99px;background:var(--s) linear-gradient(100deg,transparent 30%,#ffe3d6 50%,transparent 70%) 150% 0/250% 100% no-repeat;animation:sheen 1.3s linear infinite}
-      #boot .r{display:flex;justify-content:space-between}
-      #boot .say{background:rgba(255,250,244,.6);border-radius:26px;padding:22px 20px;display:grid;gap:12px}#boot .say i{height:18px;background-color:#f6dccf}
-      #boot .her{flex:1;min-height:0;display:grid;place-content:center;justify-items:center;gap:6px}
-      #boot .her i:first-child{width:min(34vw,17vh);aspect-ratio:1/1.02;border-radius:50% 50% 46% 46%}#boot .her i:last-child{width:min(22vw,11vh);height:15vh;border-radius:34px 34px 20px 20px}
-      #boot .load{text-align:center}#boot .load u{display:block;height:14px;margin:9px 0 4px;border-radius:9px;background:#fffaf4;box-shadow:0 0 0 3px #f6cfc0;text-decoration:none}
-      #boot .load b{display:block;height:100%;width:var(--p);min-width:14px;border-radius:9px;background:linear-gradient(#ffb3a3,#f58a78);transition:width .45s ease-out}
-      @keyframes sheen{to{background-position:-100% 0}}
-      @media (max-height:430px){#boot .in{gap:8px}#boot .say{padding:12px 18px}#boot .her i:last-child{display:none}}
-      @media (prefers-reduced-motion:reduce){#boot i{animation:none}}
+      #boot i{width:120px;height:2px;background:rgba(243,241,236,.16);overflow:hidden}
+      #boot i::after{content:"";display:block;width:40%;height:100%;background:#F2A6BC;animation:load 1s ease-in-out infinite alternate}
+      @keyframes load{to{transform:translateX(150%)}}
+      @media (prefers-reduced-motion:reduce){#boot i::after{animation:none}}
     </style>
   </head>
-  <body class="tall">
-    <canvas id="stage" role="img" aria-label="Your twin, in the place she is talking about"></canvas>
-    <canvas id="cast" aria-hidden="true"></canvas>
-    <div id="where" aria-hidden="true"></div>
-    <div id="top" hidden><button id="back" class="round" type="button" aria-label="Back"></button><div id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
-    <main>
+  <body data-tone="sun" style="background:#0A0A0B">
+    <div id="app">
+      <header id="top" hidden><button id="back" class="round" type="button" aria-label="Back"></button><div id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i></div></header>
+      <main>
+        <div id="say"></div>
+        <div id="scene"><div id="blob"></div><div id="cast"></div></div>
+        <div id="ans"></div>
+      </main>
       <div id="land"></div>
-      <div id="say"><span id="who"></span><span id="line" aria-hidden="true"></span><span id="sub" aria-hidden="true"></span></div>
-      <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
-      <div id="ans"></div>
-      <div id="more" aria-hidden="true"></div>
-      <div id="hint" hidden><span id="tap"></span><button id="skip" type="button"></button></div>
-    </main>
+    </div>
+    <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
     <dialog id="about"></dialog><dialog id="card" class="big"></dialog>
-    <div id="boot" role="status"><div class="in">
-      <div class="r"><i style="width:150px;height:44px"></i><i style="width:44px;height:44px"></i></div>
-      <div class="say"><i style="width:88%"></i><i style="width:62%"></i></div>
-      <div class="her"><i></i><i></i></div>
-      <div class="load"><span>Getting your twin ready…</span><u><b></b></u></div>
-      <i style="height:62px"></i>
-    </div></div>
+    <div id="boot" role="status"><i></i><span>Loading</span></div>
     <noscript>Please enable JavaScript to play.</noscript>
     <script type="module" src="/src/play/main.ts"></script>
   </body>

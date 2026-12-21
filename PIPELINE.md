@@ -12,7 +12,7 @@ the moment they open the link to the moment their answers show up as a chart. It
 
 Every URL below sits under the base path `/servey-play` (`BASE_PATH`); API paths are written without it.
 
-Updated 16 Dec 2026 (dashboard rebuilt in black and grey for the current questions; new Excel workbook with charts).
+Updated 17 Dec 2026 (game redesigned as a dark studio with a 3D twin, a Quick or Detailed choice (`q0_length`) and a faint "She rocks" watermark; dashboard redesigned in colour with section navigation).
 
 Rules that hold everywhere:
 - **One source of truth.** `backend/survey/survey.v1.json` holds every screen, question, option, branch, persona rule and
@@ -112,10 +112,10 @@ Q33 ("how did you find us") is asked only when the link was not tracked.
 ## Part E - The dashboard
 
 `/servey-play/admin/` (private). Code: `frontend/src/admin/` (`main.ts` shell and filters, `dashboard.ts` sections, `charts.ts` chart pieces,
-`raw.ts` raw data), `backend/app/routers/admin.py`. The whole page comes from **one call**, `GET /servey-play/admin/api/report`. "Compare any two
+`raw.ts` raw data, `dom.ts` small helpers, `sample.ts` made-up data for design preview, never in the production build), `backend/app/routers/admin.py`. The whole page comes from **one call**, `GET /servey-play/admin/api/report`. "Compare any two
 questions" calls `/admin/api/crosstab`.
 
-**Filters** (sticky bar), applied on the server:
+**Filters** (a bar that stays on screen on wide screens; a numbered "On this page" list jumps between sections), applied on the server:
 
 | Filter | Values | Effect |
 |---|---|---|
@@ -145,7 +145,9 @@ questions" calls `/admin/api/crosstab`.
 | Data quality | attention fails, speeders, straight-liners, contradictions, possible duplicates, replays kept out; typed cities vs cleaned | `cities` |
 
 Every panel has **View as table** and an **n** line. Every mark has a hover tooltip with the count and the base.
-Everything is black and grey on purpose: series are told apart by shade and shape, never by colour. Red is only for errors.
+Colour has a fixed job: indigo for plain bars, pink for the top answer, one teal ramp for ordered answers and the heatmap, and indigo / teal / marigold / pink in that order (each with its own mark shape) when groups share a chart. Orange with an icon marks a data-quality warning; red is only for errors. Nothing is told apart by colour alone.
+
+To look at the dashboard without a database: `VITE_OFFLINE=1 npm run dev`, then open `/servey-play/admin/`. It fills with made-up plays under a "SAMPLE DATA" banner and skips sign-in; downloads need the real server.
 
 **Raw data** tab: `survey_responses`, one row per play (finished, or everyone who started), with search, the last screen reached,
 channel, utm, ref code, city as typed vs cleaned (shaded cells = fixed by the script or needs a check, see the key above the table), quality flags and every answer as
@@ -185,7 +187,7 @@ alembic upgrade head              # 0001 initial, 0002 link_opens
 | Finishes the Bonus Stage | Q27-Q33 too | Bonus KPI, brands, text answers |
 | Plays again on the same phone | saved as a replay | only in the Data-quality "replays kept out" count |
 | Fails the attention check / too fast | finished but flagged | left out of Clean; visible under Data → Flagged |
-| Types a city we don't know | counted Tier 3 | yellow in "Typed cities" and Raw data: add an alias |
+| Types a city we don't know | counted Tier 3 | orange with a warning icon in "Typed cities" and Raw data: add an alias |
 | Came from a friend's card | `ref_code` = friend's share code | Via referral KPI, Who brings friends |
 | Leaves a contact | `waitlist_leads` row, not linked to answers | Raw data → waitlist (admins), Leads CSV |
 

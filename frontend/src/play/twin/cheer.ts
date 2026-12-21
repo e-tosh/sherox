@@ -2,7 +2,7 @@
  * The encouraging bits between questions: true stories, little reminders and words of praise.
  * They come after the question they could otherwise influence, and praise is the same whatever you answer.
  */
-import type { L } from './talk';
+import type { L } from './ui';
 
 /** pep: a kind reminder instead of a fact. */
 export interface Fact { says: L; ok: L; pep?: boolean }

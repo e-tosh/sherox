@@ -253,10 +253,14 @@ def segment_of(a: dict) -> str | None:
     return {"self": "women_core", "ally": "male_side_quest"}.get(m)
 
 
-def speeder_threshold(segment: str | None) -> int:
-    """Seconds below which stage 1 is "too fast to have read it". Each quest has its own length."""
+def speeder_threshold(segment: str | None, length: str | None = None) -> int:
+    """Seconds below which stage 1 is "too fast to have read it". Each quest, and the short path, has its own length."""
     t = survey()["quality"]["speederStage1Seconds"]
-    return t if isinstance(t, int) else t.get(segment or "women_core", t["women_core"])
+    if isinstance(t, int):
+        return t
+    if (segment or "women_core") == "women_core" and length == "short" and "women_short" in t:
+        return t["women_short"]
+    return t.get(segment or "women_core", t["women_core"])
 
 
 def quick_tap(screen_ms: dict | None) -> bool | None:
@@ -286,7 +290,7 @@ def quality_flags(a: dict, stage1_seconds: int | None) -> dict:
     ratings = a.get(q["straightlineField"]) if q.get("straightlineField") else None
     return {
         "attention_passed": attn,
-        "is_speeder": stage1_seconds is not None and stage1_seconds < speeder_threshold(segment_of(a)),
+        "is_speeder": stage1_seconds is not None and stage1_seconds < speeder_threshold(segment_of(a), a.get("q0_length")),
         "is_straightliner": isinstance(ratings, dict) and len(ratings) > 1 and len(set(ratings.values())) == 1,
         "contradictions": [c["id"] for c in q["contradictions"] if eval_rule(c, a)],
     }

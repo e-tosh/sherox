@@ -1,8 +1,8 @@
 // The research report: one page, sections in the order of the design
 // (Reach → Who she is → Movement → Style and fit → Real bodies → Price → Shopping → Community → Text → Compare).
-import { h } from '../play/ui/dom';
+import { h, icon } from './dom';
 import {
-  area, boneRows, butterfly, curveOf, denom, Dist, distTable, dotplot, empty, fmtN, fmtP, funnel, heatmap, hbars, ORD, Opt, panel, priceCurve, rupees,
+  area, boneRows, butterfly, curveOf, denom, Dist, distTable, dotplot, empty, fmtN, fmtP, funnel, heatmap, hbars, Opt, panel, priceCurve, rupees,
   stack100, stackTable, StackRow, table, V, vcols, XT, xtTable,
 } from './charts';
 
@@ -22,8 +22,10 @@ export interface Report {
 }
 
 const qno = (key: string) => (/^q(\d+[a-z]?)_/.exec(key)?.[1] ? `Q${/^q(\d+[a-z]?)_/.exec(key)![1]}` : /^m(\d)_/.exec(key) ? `M${/^m(\d)_/.exec(key)![1]}` : '');
-const head = (title: string) => h('h2', { class: 'sec' }, title);
-const sec = (title: string, ...kids: (Node | null)[]) => [head(title), h('div', { class: 'grid' }, ...kids)];
+/** One section of the page. The shell builds the section navigation from these (`data-nav` is the short name shown there). */
+const sect = (title: string, nav: string, ...kids: (Node | null)[]) => h('section', { class: 'sect', id: `s-${nav.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, 'data-nav': nav },
+  h('h2', { class: 'sec' }, title), ...kids);
+const sec = (title: string, ...kids: (Node | null)[]) => sect(title, title, h('div', { class: 'grid' }, ...kids));
 const top = (d: Dist | undefined) => (d?.options ?? []).reduce<Opt | null>((m, x) => (!m || x.count > m.count ? x : m), null);
 const shareOf = (d: Dist | undefined, o: Opt | null) => (d && o && denom(d) ? o.count / denom(d) : null);
 
@@ -89,8 +91,8 @@ function findings(r: Report): HTMLElement {
   }
   const themes = themeCounts(r, 'all');
   if (themes[0]?.n) lines.push(['Own words', [h('span', null, 'In their own words, the biggest theme is '), B(themes[0].label.toLowerCase()), h('span', null, ` (${fmtN(themes[0].n)} answers).`)]]);
-  return h('section', { class: 'box findings' },
-    lines.length ? h('ul', null, lines.map(([e, kids]) => h('li', null, h('span', { class: 'tag' }, e), h('span', null, ...kids.filter(Boolean))))) : empty('Findings appear once people have played.'),
+  return h('div', { class: 'findings' },
+    lines.length ? h('ol', null, lines.map(([e, kids]) => h('li', null, h('span', { class: 'tag' }, e), h('p', null, ...kids.filter(Boolean))))) : empty('Findings appear once people have played.'),
     h('p', { class: 'note' }, 'Findings rewrite themselves as data and filters change. Shares follow the “% of those who answered” view.'));
 }
 
@@ -106,24 +108,27 @@ export function compare(r: Report, fields: Record<string, any>, load: (row: stri
   const b = sel(sessionStorage.getItem(`cmp-b-${r.segment}`) ?? def[1]);
   const out = h('div', { class: 'cmp-out' }, boneRows(6));
   const nline = h('p', { class: 'nline' });
+  const foot = h('footer', { class: 'box-f' }, nline);
   const run = async () => {
     sessionStorage.setItem(`cmp-a-${r.segment}`, a.value);
     sessionStorage.setItem(`cmp-b-${r.segment}`, b.value);
     if (a.value === b.value) { out.replaceChildren(empty('Pick two different questions.')); return; }
     try {
       const x = await load(a.value, b.value);
-      const d = h('details', { class: 'vt' }, h('summary', null, 'View as table'), xtTable(x));
-      out.replaceChildren(heatmap(x, { rowHead: qno(a.value) || label(a.value), colHead: qno(b.value) || label(b.value) }), d);
-      nline.textContent = `n = ${fmtN(x.n)}`;
+      const d = h('details', { class: 'vt' }, h('summary', null, icon('table', 14), 'View as table'), h('div', { class: 'vt-b' }, xtTable(x)));
+      out.replaceChildren(heatmap(x, { rowHead: qno(a.value) || label(a.value), colHead: qno(b.value) || label(b.value) }));
+      foot.replaceChildren(nline, d);
+      nline.replaceChildren(...(x.n > 0 && x.n < 30 ? [icon('warn', 13)] : []), `n = ${fmtN(x.n)}${x.n > 0 && x.n < 30 ? ' · small sample, read with care' : ''}`);
+      nline.classList.toggle('small', x.n > 0 && x.n < 30);
     } catch (e: any) { out.replaceChildren(empty(e.message)); }
   };
   a.onchange = run; b.onchange = run;
   void run();
-  return h('section', { class: 'box', style: 'grid-column: span 3' },
-    h('h3', null, 'Pick two questions to see them in one chart'),
-    h('p', { class: 'sub' }, 'Rows = first question. Each cell = share of that row who picked the column answer.'),
-    h('div', { class: 'cmp-sel' }, h('label', null, h('span', null, 'Rows'), a), h('label', null, h('span', null, 'Columns'), b)),
-    out, nline);
+  return h('section', { class: 'box s3 cmp' },
+    h('header', { class: 'box-h' }, h('h3', null, 'Pick two questions to see them in one chart'),
+      h('p', { class: 'sub' }, 'Rows = first question. Each cell = share of that row who picked the column answer.')),
+    h('div', { class: 'cmp-sel' }, h('label', null, h('span', null, 'Rows'), a), h('span', { class: 'cmp-x', 'aria-hidden': 'true' }, '×'), h('label', null, h('span', null, 'Columns'), b)),
+    h('div', { class: 'box-b' }, out), foot);
 }
 
 // ---------- text ----------
@@ -138,24 +143,24 @@ function themeCounts(r: Report, scope: string) {
 function textSection(r: Report) {
   let scope = 'all';
   const host = h('div', { class: 'grid' });
-  const tabs = h('div', { class: 'seg' });
+  const tabs = h('div', { class: 'seg', role: 'group', 'aria-label': 'Which typed answers' });
   const draw = () => {
     tabs.replaceChildren(...([['all', 'All text'], ['q32_honest', 'Q32 · brutally honest'], ['q28_love', 'Q28 · what she’d love']] as const)
-      .map(([v, l]) => h('button', { class: scope === v ? 'on' : '', onclick: () => { scope = v; draw(); } }, l)));
+      .map(([v, l]) => h('button', { class: scope === v ? 'on' : '', 'aria-pressed': String(scope === v), onclick: () => { scope = v; draw(); } }, l)));
     const ans = r.text.answers.filter((a) => scope === 'all' || a.k === scope);
     const words = r.text.words[scope] ?? [];
     const th = themeCounts(r, scope);
     const max = Math.max(...words.map(([, n]) => n), 1);
     const cloud = words.length
       ? h('div', { class: 'cloud' }, words.slice().sort((x, y) => x[0].localeCompare(y[0])).map(([w, n]) =>
-        h('span', { style: `font-size:${12 + (n / max) * 24}px;color:${n / max > 0.5 ? '#1a1a1a' : '#6b6b6b'}`, 'data-tip': `“${w}” — in ${n} answers` }, w)))
+        h('span', { class: n / max > 0.5 ? 'hot' : '', style: `font-size:${12 + (n / max) * 24}px`, 'data-tip': `“${w}” — in ${n} of ${fmtN(ans.length)} answers` }, w)))
       : empty('No typed answers yet.');
     host.replaceChildren(
       panel({ title: 'Word cloud', sub: 'Bigger and darker = said more often', n: ans.length, span: 3, body: cloud }),
       panel({ title: 'Themes', sub: 'Similar answers grouped by keywords. One answer can sit in several themes.', n: ans.length, span: 3,
         body: th.some((t) => t.n) ? h('div', { class: 'themes' }, th.filter((t) => t.n).map((t) => h('div', { class: 'theme' },
           h('div', { class: 'theme-h' }, h('b', null, t.label), h('span', null, V.mode === 'count' ? fmtN(t.n) : fmtP(t.share))),
-          h('span', { class: 'theme-t' }, h('i', { style: `width:${t.share * 100}%` })),
+          h('span', { class: 'theme-t', 'data-tip': `${t.label}: ${fmtN(t.n)} of ${fmtN(ans.length)} answers (${fmtP(t.share)})` }, h('i', { style: `width:${t.share * 100}%` })),
           t.quotes.map((q) => h('q', null, q))))) : empty('No typed answers yet.'),
         table: () => table(['Theme', 'Answers', 'Share'], th.map((t) => [t.label, fmtN(t.n), fmtP(t.share)])) }),
       panel({ title: 'Latest answers', sub: 'Newest first, exactly as typed', n: ans.length, span: 3,
@@ -163,7 +168,7 @@ function textSection(r: Report) {
     );
   };
   draw();
-  return [head('In her words'), h('div', { class: 'text-tabs' }, tabs), host];
+  return sect('In her words', 'In her words', h('div', { class: 'text-tabs' }, tabs), host);
 }
 
 // ---------- the page ----------
@@ -171,17 +176,18 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
   const d = r.dist;
   const k = r.kpis;
   const women = r.segment === 'women_core';
-  const kpi = (label: string, value: string, sub: string, tip?: string) => h('div', { class: 'kpi', 'data-tip': tip }, h('span', null, label), h('b', null, value), h('small', null, sub));
+  const kpi = (label: string, value: string, sub: string, tip?: string) => h('div', { class: 'kpi', 'data-tip': tip }, h('dt', null, label), h('dd', null, h('b', null, value), h('small', null, sub)));
 
   const tierD = d.city_tier;
-  const cityTable = r.cities.length ? h('table', { class: 'tbl cities' },
+  const cityTable = r.cities.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl cities' },
     h('thead', null, h('tr', null, h('th', null, 'Typed by her'), h('th', null, 'After city-fix'), h('th', null, 'Tier'), h('th', { class: 'r' }, 'n'))),
     h('tbody', null, r.cities.slice(0, 10).map((c) => h('tr', null, h('td', null, c.typed),
-      h('td', { class: `cf ${c.status}`, 'data-tip': { listed: 'On our city list', fixed: 'Fixed by the city-fix script', unknown: 'Not on any list — counted as Tier 3. Worth a check.' }[c.status] }, c.clean),
-      h('td', null, `Tier ${c.tier}`), h('td', { class: 'r' }, fmtN(c.n)))))) : empty('No cities yet.');
+      h('td', { class: `cf ${c.status}`, 'data-tip': { listed: 'On our city list', fixed: 'Fixed by the city-fix script', unknown: 'Not on any list — counted as Tier 3. Worth a check.' }[c.status] },
+        c.status === 'unknown' ? icon('warn', 13) : c.status === 'fixed' ? icon('check', 13) : null, c.clean),
+      h('td', null, `Tier ${c.tier}`), h('td', { class: 'r' }, fmtN(c.n))))))) : empty('No cities yet.');
 
   const vc = r.xt.vibe_cov;
-  const covKeys = (d.q13_coverage?.options ?? []).map((o, i) => ({ key: o.value, label: o.label, color: ORD[i], ink: i > 1 ? '#191919' : '#fff' }));
+  const covKeys = (d.q13_coverage?.options ?? []).map((o) => ({ key: o.value, label: o.label }));
   const vcRows: StackRow[] = vc ? vc.rows.map((row) => ({ label: row.label, total: row.n, segs: covKeys.map((c) => ({ key: c.key, count: row.cells[c.key] ?? 0 })) })) : [];
 
   // Two questions with the same answers, drawn as two dots per answer.
@@ -192,7 +198,7 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
     return panel({ title, sub, n: x.n, span: 3, body: x.n ? dotplot(x, x.rows, x.cols, note) : empty(),
       table: () => table(['Answer', la, lb], x.cols.map((c) => [c.label, ...x.rows.map((g) => (V.mode === 'count' ? fmtN(g.cells[c.value]) : fmtP(g.n ? g.cells[c.value] / g.n : null)))])) });
   };
-  const curves = ([['q21_bra', 'Sports bra', '#9a9a9a', false], ['q22_leggings', 'Leggings', '#1a1a1a', false], ['q23_coord', 'Matching set', '#1a1a1a', true]] as const).filter(([k]) => d[k]).map(([k, l, c, dash]) => curveOf(d[k], l, c, dash));
+  const curves = ([['q21_bra', 'Sports bra', 0], ['q22_leggings', 'Leggings', 1], ['q23_coord', 'Matching set', 2]] as const).filter(([k]) => d[k]).map(([k, l, slot]) => curveOf(d[k], l, slot));
 
   // Body questions: which follow-up each player saw depends on Q12b.
   const bodyLabel: Record<string, string> = { q12c_periods: 'period days', q12c_pregnancy: 'pregnancy or nursing', q12c_heat: 'hot flashes', q12c_joints: 'stiff joints', q12c_skin: 'sensitive skin' };
@@ -204,9 +210,10 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
 
   const quality = r.quality;
   const qualityPanel = panel({ title: 'Data quality', sub: 'Across everyone who finished in this date range. “Clean” leaves out failed attention checks and speeders.', span: 2,
-    body: h('div', { class: 'qgrid' }, ([['attention_failed', 'Failed the attention check'], ['speeders', 'Too fast to have read it'], ['quick_tap', 'Rushed the flag vote'],
-      ['contradictions', 'Contradicting answers'], ['possible_duplicates', 'Possible duplicate device'], ['replays_excluded', 'Replays kept out of the data']] as const)
-      .map(([key, label]) => h('div', { class: 'q' }, h('b', null, fmtN(quality[key] ?? 0)), h('small', null, label)))) });
+    body: h('dl', { class: 'qgrid' }, ([['attention_failed', 'Failed the attention check', 'Left out of Clean'], ['speeders', 'Too fast to have read it', 'Left out of Clean'], ['quick_tap', 'Rushed the flag vote', 'Flagged, kept'],
+      ['contradictions', 'Contradicting answers', 'Flagged, kept'], ['possible_duplicates', 'Possible duplicate device', 'Flagged, kept'], ['replays_excluded', 'Replays kept out of the data', 'Never in the data']] as const)
+      .map(([key, label, what]) => { const n = quality[key] ?? 0, warn = n > 0 && key !== 'replays_excluded';
+        return h('div', { class: `q${warn ? ' warn' : ''}` }, h('dt', null, label), h('dd', null, h('b', null, warn ? icon('warn', 16) : null, fmtN(n)), h('small', null, what))); })) });
 
   const reach = sec('Reach',
     panel({ title: 'Where players drop off', sub: women ? 'From link open to the Bonus Stage · date filter only' : 'From link open to the Founding Ally Pass · date filter only', span: 3,
@@ -221,7 +228,7 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
         : empty('No referrals yet. They appear when someone opens a friend’s shared card link.') }),
   );
 
-  const kpis = h('div', { class: 'kpis' },
+  const kpis = h('dl', { class: 'kpis' },
     kpi('Link opens', fmtN(k.opens), 'one per device per day', 'Counted when /play loads. Reloads on the same day count once.'),
     kpi(women ? 'Twins built' : 'Ally passes', fmtN(k.built), women ? 'reached the Player Card' : 'finished the side quest', 'After the filters and data-quality setting above.'),
     kpi('Completion', fmtP(k.completion), 'of link opens', `${fmtN(k.built_all)} finished of ${fmtN(k.opens)} link opens (all data).`),
@@ -229,25 +236,25 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
     kpi('Median time', k.median_seconds ? `${(k.median_seconds / 60).toFixed(1)} min` : '–', women ? 'to the card' : 'to the pass'),
     kpi('Via referral', fmtP(k.referral_rate), 'came from a friend’s link'));
 
-  const out: Node[] = [kpis, head('Key findings'), findings(r), ...reach];
+  const out: Node[] = [sect('Headline numbers', 'KPIs', kpis), sect('Key findings', 'Key findings', findings(r)), reach];
 
   if (women) {
-    out.push(...sec('Who she is',
+    out.push(sec('Who she is',
       d.persona ? panel({ title: 'Movement Twin personas', sub: 'Which twin each woman turned out to be', n: d.persona.n, span: 2, body: hbars(d.persona), table: () => distTable(d.persona) }) : null,
       cols(r, 'q2_age', 'Age'),
       bars(r, 'q3b_tier', 'How she describes her town'),
       avatar,
       bars(r, 'q5_freq', 'How often she moves'),
     ));
-    out.push(...sec('Movement',
+    out.push(sec('Movement',
       bars(r, 'q7_activities', 'What she does', { span: 2 }),
       bars(r, 'q8_venue', 'Where she works out'),
       heat(r, 'act_venue', 'What she does × where', 'Q7 × Q8 · of the women who do each activity, where they mostly work out', 'Activity', 'place'),
       d.q9_barrier ? panel({ title: 'What stops her, and what would help', sub: 'Q9 and Q10 · only women who rarely work out', n: Math.max(d.q9_barrier.n, d.q10_spark?.n ?? 0), span: 3,
         body: butterfly(d.q9_barrier, d.q10_spark, 'What gets in the way', 'What would help her start'),
-        table: () => h('div', { class: 'two' }, distTable(d.q9_barrier), d.q10_spark ? distTable(d.q10_spark) : '') }) : null,
+        table: () => h('div', { class: 'two' }, distTable(d.q9_barrier), d.q10_spark ? distTable(d.q10_spark) : null) }) : null,
     ));
-    out.push(...sec('Style and fit',
+    out.push(sec('Style and fit',
       bars(r, 'q12_vibe', 'The outfit most like her'),
       bars(r, 'q13_coverage', 'Workout coverage'),
       bars(r, 'q17_colours', 'Colours she wears'),
@@ -259,52 +266,52 @@ export function dashboard(r: Report, fields: Record<string, any>, loadXT: (row: 
       bars(r, 'q11_outside', 'Wears it outside workouts'),
       r.xt.peeve_tier ? panel({ title: 'Pet peeves by city tier', sub: 'Q15 × city tier', n: r.xt.peeve_tier.n, span: 3,
         body: dotplot(r.xt.peeve_tier, r.xt.peeve_tier.rows, r.xt.peeve_tier.cols, 'Dot position = share of women in that tier who picked it.'), table: () => xtTable(r.xt.peeve_tier) }) : null,
-      twoDots('flags_green', 'Must-have (green flag)', 'flags_red', 'Cares least (red flag)', 'Must-haves vs don’t-cares', 'Q16 · two green flags each, and one optional red flag', 'Black far to the right: build this first. Grey far to the right: safe to skip.'),
+      twoDots('flags_green', 'Must-have (green flag)', 'flags_red', 'Cares least (red flag)', 'Must-haves vs don’t-cares', 'Q16 · two green flags each, and one optional red flag', 'Indigo disc far to the right: build this first. Teal diamond far to the right: safe to skip.'),
       heat(r, 'persona_flags', 'Must-haves by persona', 'Persona × Q16 green flags', 'Persona', 'must-have'),
     ));
-    out.push(...sec('Real bodies',
+    out.push(sec('Real bodies',
       bars(r, 'q12b_body', 'What affects her comfort', { span: 3, sub: 'Q12b · optional, adults only · pick several, so shares add to more than 100%' }),
       ...body.map((x) => bars(r, x, `What would help: ${bodyLabel[x]}`, { sub: 'Q12c · only women who picked it above' })),
     ));
-    out.push(...sec('Price',
+    out.push(sec('Price',
       panel({ title: 'How high can the price go?', sub: 'Q21–Q23 · share of women who would call this price, or a higher one, fair', n: Math.max(0, ...curves.map((c) => c.n)), span: 3, body: priceCurve(curves),
         table: () => h('div', { class: 'three' }, curves.map((c) => h('div', null, h('h4', null, c.label), table(['Price', 'Women', 'Share'], c.points.map((p) => [rupees(p.price), fmtN(p.count), fmtP(p.share)]))))) }),
       cols(r, 'q20_spend', 'What she usually spends on one piece', 2),
       bars(r, 'q17a_payer', 'Who pays'),
       heat(r, 'payer_spend', 'Usual spend by who pays', 'Q17a × Q20 · each row adds up to 100%', 'Who pays', 'spend'),
     ));
-    out.push(...sec('Shopping and brands',
+    out.push(sec('Shopping and brands',
       bars(r, 'q24_channels', 'Where she shops', { span: 2 }),
       bars(r, 'q26_trust', 'What makes her trust a new brand'),
-      twoDots('q27a_wear', 'Wears now', 'q27b_aspire', 'Would love to wear', 'Brands she wears vs wants', 'Q27 · grey far ahead of black means she wants it but doesn’t own it', 'Dot position = share of the women who answered.'),
+      twoDots('q27a_wear', 'Wears now', 'q27b_aspire', 'Would love to wear', 'Brands she wears vs wants', 'Q27 · a teal diamond far ahead of the indigo disc means she wants it but doesn’t own it', 'Dot position = share of the women who answered.'),
     ));
-    out.push(...sec('Community',
+    out.push(sec('Community',
       bars(r, 'q30_meetups', 'Free women-only meet-ups'),
       bars(r, 'q29_adhook', 'The post that stops her scroll', { sub: 'Q29 · bonus round' }),
       bars(r, 'q33_source', 'How she found the game', { sub: 'Q33 · bonus round, only when the link wasn’t tracked' }),
       heat(r, 'persona_ad', 'Which post works for which persona', 'Persona × Q29', 'Persona', 'post'),
     ));
-    out.push(...textSection(r));
+    out.push(textSection(r));
   } else {
-    out.push(...sec('Who he is',
+    out.push(sec('Who he is',
       bars(r, 'm1_women', 'Women he’d shop for'),
       cols(r, 'q2_age', 'Age'),
       bars(r, 'm6_trust', 'Brands he trusts'),
     ));
-    out.push(...sec('Gifting',
+    out.push(sec('Gifting',
       bars(r, 'm2_gift_friction', 'Ever gifted activewear? What stops him'),
       cols(r, 'm3_budget', 'Right gifting budget'),
       bars(r, 'm4_features', 'What would make him buy as a gift'),
       heat(r, 'budget_friction', 'Budget × what stops him', 'M3 × M2', 'Budget', 'friction'),
       heat(r, 'who_features', 'Who he shops for × what would help', 'M1 × M4', 'Shops for', 'feature'),
     ));
-    out.push(...sec('Home and the men’s line',
+    out.push(sec('Home and the men’s line',
       bars(r, 'm5_household', 'What holds the women in his family back'),
       bars(r, 'm7_mens_line', 'Interested in a men’s line later'),
     ));
   }
-  out.push(head('Compare two questions'), h('div', { class: 'grid' }, compare(r, fields, loadXT)), ...sec('Data quality', qualityPanel,
+  out.push(sect('Compare two questions', 'Compare two questions', h('div', { class: 'grid' }, compare(r, fields, loadXT))), sec('Data quality', qualityPanel,
     panel({ title: 'Typed cities, cleaned', sub: 'Q3 as typed → after the city-fix script', n: r.cities.reduce((s, c) => s + c.n, 0), span: 1, body: [cityTable, h('div', { class: 'legend' },
-      h('span', null, h('i', { class: 'cf-key fixed' }), 'fixed by script'), h('span', null, h('i', { class: 'cf-key unknown' }), 'not on our list: check'))] })));
+      h('span', null, h('i', { class: 'cf-key fixed' }, icon('check', 11)), 'fixed by script'), h('span', null, h('i', { class: 'cf-key unknown' }, icon('warn', 11)), 'not on our list: check'))] })));
   return out;
 }

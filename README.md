@@ -4,7 +4,7 @@ A 3-minute, mobile-first game that is really a structured survey. Respondents bu
 questions through game mechanics, and get a shareable persona card. Every answer lands in PostgreSQL as clean,
 validated research data, analysed in a private dashboard.
 
-> **Stealth rule:** the public game never names the brand. It says "a new women-first activewear label".
+> **Stealth rule:** the public game never announces the brand. It says "a new women-first activewear label"; the only hint is a faint outlined "She rocks" behind the figure (see section 7).
 
 ```
 compose.yaml  Docker: PostgreSQL + the app (see section 5)
@@ -154,32 +154,93 @@ Edit `backend/survey/survey.v1.json`. Then run `pytest` (it checks every branch 
 300 random play-throughs validate). **After launch, don't change the meaning of existing options:** copy to
 `survey.v2.json`, bump `version`, and point `SURVEY_FILE` at it. Every response stores the version it was answered on.
 
-A new screen also needs a scene: add its id to `STEPS` in `frontend/src/play/twin/story.ts` (where the camera is, what she says in
-English and Hinglish, how it is answered). Option labels come from the survey file; their Hinglish is in `frontend/src/play/i18n/hinglish.json`.
-Never give two options of one question the same Hinglish text.
+A new screen also needs its pages: add its id to `STEPS` in `frontend/src/play/twin/story.ts` (what it asks in English and
+Hinglish, and how it is answered) and to `AT` in the same file (which chapter colour it wears). Option labels come from the survey
+file; their Hinglish is in `frontend/src/play/i18n/hinglish.json`. Never give two options of one question the same Hinglish text.
 
 ## 7. The game (`frontend/src/play/twin/`)
 
-Every person and place is drawn in code, so there is nothing to license and nothing to download. The only picture files are the
-link preview and the icon in `frontend/src/play/share/`; redraw them if the characters change.
+The game is one dark studio. Every question is a page: the question in tight condensed capitals, the twin as a 3D figure on a
+turntable, and the answers on a glass tray at the bottom (beside her on a wide screen). One accent colour, blush pink `#F2A6BC`,
+marks the next step and nothing else. There is no typing-out of sentences and nothing to wait for.
 
-Two canvases sit on top of each other: the place (big pixels) and the people (sharper). Slow painting is done in small pieces while she
-talks (`soon`, `prepare`), and a moving floor repaints only its new edge (`groundOf`), so keep new art on those paths. The loading
-screen is an outline of the game in `frontend/index.html`, so it shows before the code has downloaded.
+**Short or detailed.** Right after "Choose your player", every woman picks **Quick** (about 1 minute) or **Detailed** (about
+3 minutes); the answer is saved as `q0_length`. The choice lives in `survey.v1.json` (screen `S01b` and the `next` rules that
+test `q0_length`), so the game and the server skip exactly the same screens. Quick asks: twin (skin, hair), age and city, how
+often she moves, outfit, coverage, colours, pet peeves, must-haves, the attention check, the four prices and meet-ups. It skips
+city type, activities and venue (or barriers), what shapes coverage, the body-comfort pages, wearing it outside and sizing, who
+pays, where she shops, trust and brands. Quick plays have their own "too fast" limit (`quality.speederStage1Seconds.women_short`).
+The male ally quest is already one minute and has no choice.
+
+**Shopping, not a form.** On every question page she walks down a shop aisle pushing a wire trolley, both hands on the
+handle, while shelves of boxes and rails of clothes drift past behind her. Each answer picked comes off the shelf she is passing
+and lands in the trolley as a small parcel, with a coin sound and a pill that grows under the phone's notch ("Added · 4"). The
+cart button opens the list of everything picked so far (body-comfort answers show only as "Private"); the other button turns
+her round for a look from behind, and the shop waits while she does. With reduced motion she stands still at the trolley.
+She looks about as she walks, glances at the shelf and then down at the trolley when something is picked, and the camera
+eases in a touch for each pick. On the three pages that change her looks (skin, hair, clothes) she stops and turns to you.
+Pages with more than one figure (the title, the friends) keep the plain studio turntable.
+
+**It plays like a game, without scores.** Her arms are worked out each frame so both hands close round the trolley's handle.
+What she picks is a real thing (a carrier bag, a shoe box, a bottle, a folded top) that tumbles off the shelf into the basket
+with a ring of light and a few sparks. Pointing at an answer hangs a preview of it over the trolley. Each new part of the shop
+arrives as a lit gateway with its name on a tall banner, and she picks up her pace to it. The scene answers a tap: she waves
+(one hand stays on the trolley), a shelf jumps, the trolley rattles and opens its list. A one-time hint says so. Still no
+points, levels or timers.
+
+**A real shop, in colour.** The far side of the aisle is six bays that drift past: walls of trainers with shoe boxes
+beneath, rails of tops and leggings, a dress form beside a table of folded tops with bags above. Each bay has its own
+two-colour wall, a neon word (NEW IN, MOVE, GLOW, RUN, FLEX, PLAY) and a pool of coloured light on the polished floor.
+Everything is built in code (no extra downloads) and each bay is a few merged meshes. The page picks the colour up: the main
+button, the progress bar, the key words of each question and the chosen answer carry one pink-violet-sky sweep. Price pages
+stay calm and plain, and WhatsApp / email / cash hover themes still take over when they apply.
+
+**Kept light.** The aisle is a handful of merged meshes, nothing blurs behind the 3D picture, colour themes switch without
+repainting the page each frame, and a phone that cannot keep up is given fewer pixels rather than dropped frames. Nothing here is a score.
+
+**Everything answers the pointer.** Pages do not slide: the headline, the tray and each answer morph into the next page's (the
+browser's view transitions; older browsers simply swap). Pointing at an answer makes a quiet tick and she leans towards it.
+Things with a colour of their own light the room in it: WhatsApp green, mail red, Instagram pink, and the same cash green on
+every price tag (all tags get the identical treatment, so nothing nudges one price). Sounds are made in the browser (no audio
+files) and stay off until the player taps the speaker, as before. On a keyboard: 1 to 9 pick an answer, Enter moves on, the
+arrow keys turn her, C opens the cart, R turns her round.
+
+**Devices.** The page keeps clear of the notch, the Dynamic Island and the home bar, and the phone's own bars take the room's
+colour. A tablet held upright gets larger type and a centred tray; sideways and on a Mac she stands on the left with the page
+beside her. A folding or two-screen device opened like a book puts her on one screen and the page on the other, with nothing
+under the hinge (written to the standard, not yet tried on a real foldable).
+
+**The brand.** The label is She Rocks and it is for women only, so every figure in the game is a woman (on the ally quest the
+figure is the woman he shops for). By the owner's decision (17 Dec 2026) the name is hinted, not announced: "She rocks" is the
+faint outlined word behind the figure on the title page, the reveal, the story card and the link preview. Nowhere else names it.
+
+The twin is a lifelike 3D woman, not a drawing: the avatar "Sports_Female_02" from Microsoft's Rocketbox library (MIT licence,
+free for commercial use; the notice is in `src/play/twin/model/LICENSE.txt`, keep it with the files). `model3d.ts` repaints her
+own textures from the answers: skin tone, top and trouser colours, and sleeves painted down the arm. It adds a long tunic and a
+hijab where the outfit needs them, and swaps her ponytail for a bun, low knot, braid, bob or loose hair. The model and its four
+pictures are about 1 MB, fetched once after the page is up; a phone that cannot draw 3D gets the flat drawing in `figure.ts`.
+Limits to know: she has one face and one body shape, her clothes are always a fitted top and cargo-style trousers (recoloured,
+not reshaped), and the added hair and hijab are simple shapes.
+
+Chapters (You, Move, Wear, Spend, Crew) change only the light in the room and the big outlined word behind her; the strip at the
+top has one piece per chapter and is never a score. Price pages and private pages are the same room with the lights on: pale,
+calm, no accent colour. Price answers are equal-sized buttons in the survey file's order.
 
 | File | What it does |
 |---|---|
-| `story.ts` | the whole game, one short scene per survey screen |
-| `talk.ts`, `game.css` | her speech bubble, every kind of answer, and the layout for phone, tablet and desktop |
-| `stage.ts` | the camera (close-up, side-on run, behind her) and everything that moves |
-| `girl.ts`, `front.ts`, `back.ts`, `face.ts` | the people: outfits, hair, poses and faces. `raster.ts` and `sprites.ts` turn them into pixel art, re-tone them for skin and colours, and sharpen them |
-| `cheer.ts` | what she says between questions: praise, "Did you know?" facts (each one checked against a source) and the halfway cheer. Praise is the same whatever the answer, and a fact comes only after the question it could influence |
-| `park.ts`, `places.ts`, `chase.ts` | park, trial room, gym, street, sunset track, and the view down the path |
-| `card.ts` | the 1080×1920 story card |
+| `story.ts` | the whole game: the pages of every survey screen, the reveal, the pass, the launch-code form, back and resume |
+| `ui.ts`, `game.css` | the page (light, words, who is on it), every kind of answer, and the layout for phone, tablet and desktop |
+| `model3d.ts` | the 3D twin, the male ally and the women he shops for: bodies, outfits, hair, poses, the studio lighting and turntable |
+| `stage.ts` | loads the 3D twin when needed, takes still pictures of her (outfit picker, story card), falls back to the flat drawing |
+| `figure.ts` | the flat drawing used only where 3D is not available |
+| `cheer.ts` | praise, "Did you know?" facts (each one checked against a source) and the halfway cheer. Praise is the same whatever the answer, and a fact comes only after the question it could influence |
+| `card.ts` | the 1080×1920 story card, lit in the colour of the player's twin |
+
+Font: Archivo (variable width; the condensed cut for headlines), bundled with the build. The dashboard keeps its own two fonts.
 
 Under-18s are not asked the body questions (S12b/S12c) and are not offered the contact form.
 
-To try it without saving anything: `VITE_OFFLINE=1 npm run dev` (a "TEST MODE" label is shown).
+To try it without saving anything: `cd frontend && VITE_OFFLINE=1 npm run dev` (a "TEST MODE" label is shown).
 
 ## 8. Launch checklist
 
