@@ -46,6 +46,8 @@ let aimed = false;
 export function target(on: boolean) { aimed = on; live?.target(on); }
 /** A mission is done. */
 export const win = () => live?.win();
+/** She acts out a line. */
+export const react = (how: 'wave' | 'rattle' | 'spark' | 'nod') => live?.react(how);
 let striding = true;
 /** Walking, or stopped at the trolley and turned to you. */
 export function pace(on: boolean) { striding = on; live?.pace(on); }

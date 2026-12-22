@@ -465,6 +465,8 @@ export interface Stage {
   target(on: boolean): void;
   /** A mission is done: lights go up all round her and she waves. */
   win(): void;
+  /** She acts out a line: a wave, a rattle of the trolley, a puff of lights over her head, or a look at the trolley. */
+  react(how: 'wave' | 'rattle' | 'spark' | 'nod'): void;
 }
 export function mount(host: HTMLElement): Stage {
   const canvas = document.createElement('canvas'); canvas.className = 'stage';
@@ -631,6 +633,13 @@ export function mount(host: HTMLElement): Stage {
     gate(word) { if (!word || word === gateWord) return; const first = !gateWord; gateWord = word; if (first) return; write(word, accent); gateAt = walked + 2.4; passed = false; boost = 1.1; dirty = true; },
     onTap(fn) { tapped = fn; },
     target(on) { if (on) { if (aim && aimNow > 0.5 && !still && cart.visible) { way.updateMatrixWorld(true); fx.burst(spot.copy(beacon.position).applyMatrix4(way.matrixWorld), 9, 0.5); } aimNow = 0; aimAt = walked + (walking ? 2.3 : 0.8); } aim = on ? 1 : 0; dirty = true; },
+    react(how) {
+      const now = performance.now(), g = rigs[0]; if (!g) return; dirty = true; if (!still) g.hopAt = now;
+      if (how === 'wave') g.waveUntil = now + 1300;
+      else if (how === 'rattle' && cart.visible) { shook = now; ringAt = now; for (const x of things) x.m.userData.pop = now; }
+      else if (how === 'spark' && !still) { g.root.getWorldPosition(v1); fx.burst(spot.set(v1.x, 1.95, v1.z), 18, 0.7); }
+      else g.glance = now;
+    },
     win() { const now = performance.now(); winAt = now; winK = -1; boost = Math.max(boost, 0.7); ringAt = now; rigs.forEach((g) => { g.waveUntil = now + 1500; if (!still) g.hopAt = now; }); dirty = true; },
     tint(colour) { accent = colour ?? '#F2A6BC'; const c = new Color(accent); (ring.material as MeshBasicMaterial).color.copy(c); (rim.material as MeshStandardMaterial).color.copy(c); (rim.material as MeshStandardMaterial).emissive.copy(c); handle.color.copy(c); handle.emissive.copy(c); glow.color.copy(c); glow.emissive.copy(c); lamp.color.copy(c); (gem.material as MeshStandardMaterial).emissive.copy(c); dirty = true; },
     nudge(by) { if (held < 0 && !still) rigs.forEach((g) => { g.vel += by; }); },

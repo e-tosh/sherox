@@ -5,7 +5,7 @@ import { CITIES } from '../survey/engine';
 import type { Option } from '../survey/types';
 import { h, haptic } from '../ui/dom';
 import { answerIcon, icon } from '../ui/icons';
-import { cart as stageCart, cartPoint, drop, flip, gate, nudge, onTap, peek, show, spin, target, tint, win, type Actor } from './stage';
+import { cart as stageCart, cartPoint, drop, flip, gate, nudge, onTap, peek, react, show, spin, target, tint, win, type Actor } from './stage';
 export type { Actor };
 
 /** A line in English and Hinglish. A plain string is looked up in i18n/hinglish.json. *stars* mark the question itself. */
@@ -74,6 +74,12 @@ export function hop(i = 0) { if (!still) spin(i); }
 /** A word floats up beside her and fades. It never holds the game up. */
 export function shout(says: L, big = false) {
   document.querySelector('.yay')?.remove(); const el = $('scene').appendChild(h('div', { class: `yay${big ? ' big' : ''}`, 'aria-hidden': 'true' }, l(says))); setTimeout(() => el.remove(), big ? 1900 : 1200);
+}
+/** She says a line of her own in a speech bubble and acts it out. Like a shout, it never holds the game up. */
+export function quip(says: L, how: 'wave' | 'rattle' | 'spark' | 'nod' = 'nod') {
+  document.querySelector('.quip')?.remove(); document.querySelector('.yay')?.remove(); const text = l(says);
+  const el = $('scene').appendChild(h('div', { class: 'quip', 'aria-hidden': 'true' }, text)); setTimeout(() => el.remove(), 2300);
+  if (!still) react(how); sfx('pop'); announce(text);
 }
 export function confetti(on: boolean) {
   document.querySelector('.confetti')?.remove(); if (!on || still) return;

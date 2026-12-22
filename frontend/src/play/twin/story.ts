@@ -10,11 +10,11 @@ import { assignPersona, fieldsFor, nextId, optionLabel, progress, screen, SURVEY
 import type { Field, Option } from '../survey/types';
 import { h, haptic } from '../ui/dom';
 import { icon } from '../ui/icons';
-import { FACTS, MILESTONES, PRAISE, QUIET } from './cheer';
+import { FACTS, MILESTONES, PRAISE, QUIET, QUIPS } from './cheer';
 import { allyCard, FIELD, toBlob, twinCard } from './card';
 import type { Hair, Look, Who } from './figure';
 import { pace, shot } from './stage';
-import { aim, announce, ask, cast, confetti, guard, hideAnswers, hop, keepBrand, l, Left, mission, morph, newTurn, page, setCart, sheet, shout, stamp, strip, toast, wait, writeCity, writeText, type Actor, type L, type Leg, type Tone } from './ui';
+import { aim, announce, ask, cast, confetti, guard, hideAnswers, hop, keepBrand, l, Left, mission, morph, newTurn, page, quip, setCart, sheet, shout, stamp, strip, toast, wait, writeCity, writeText, type Actor, type L, type Leg, type Tone } from './ui';
 
 const $ = (id: string) => document.getElementById(id)!;
 const A = () => store.s.answers;
@@ -151,13 +151,16 @@ async function q(id: number, key: string, says: L, o: Q): Promise<string[]> {
   if (v.length || A()[key] !== undefined) store.set(key, f.multi ? v : v[0] ?? null);
   const other = f.options?.find((x) => x.other && v.includes(x.value));
   if (other?.other) { hideAnswers(); turnTo(['Tell me more? *What is it?*', 'Achha? *Batao na, kya?*'], { ...o, sub: t('optional') }); store.set(other.other, await writeText(id, { value: A()[other.other], max: 120, hint: t('Tell us (optional)') })); }
-  hideAnswers(); praise(); return v;
+  hideAnswers(); const line = o.lock ? undefined : QUIPS[key]?.[v[v.length - 1] ?? ''];
+  if (!praise(!!line) && line) setTimeout(() => quip([line[0], line[1]], line[2]), 260);   // a milestone outranks her one-liner
+  return v;
 }
 let answered = 0, reached = 0, milestone: L = '';
-function praise() {
-  if (QUIET.includes(store.current) || store.current === 'S13RH') return;
-  const big = !!milestone, says = milestone || (answered % 3 === 2 ? PRAISE[Math.floor(answered / 3) % PRAISE.length] : ''); answered++; milestone = ''; if (!says) return;
-  shout(says, big); hop(); if (big) sfx('flag');
+/** A word of praise or a milestone, the same whatever was answered. True if something was said. */
+function praise(spoken = false): boolean {
+  if (QUIET.includes(store.current) || store.current === 'S13RH') return false;
+  const big = !!milestone, says = milestone || (answered % 3 === 2 ? PRAISE[Math.floor(answered / 3) % PRAISE.length] : ''); answered++; if (spoken && !big) return false; milestone = ''; if (!says) return false;
+  shout(says, big); hop(); if (big) sfx('flag'); return true;
 }
 const told = new Set<string>();
 /** "Did you know?" or a little reminder, on a page of its own. Its time is not counted as time spent on a question. */
@@ -199,10 +202,10 @@ const STEPS: Record<string, Step[]> = {
     async (id) => { await q(id, 'q2_age', ['Now the boring bit, fast. *Your age?*', 'Ek boring sawaal, jaldi se. *Age kya hai tumhari?*'], { style: 'grid' }); },
     city,
   ],
-  S03b: [async (id) => { await q(id, 'q3b_tier', ['*How would you describe the city or town you live in?*', '*Jahan tum rehti ho, woh jagah kaisi hai?*'], { style: 'list' }); }],
-  S05: [async (id) => { await q(id, 'q5_freq', ['Tell me honestly. *How often do you work out, walk for fitness or play a sport?*', 'Sach sach batana, haan? *Workout, walk ya koi sport, kitni baar ho jata hai?*'], { style: 'list' }); }],
-  S07A: [async (id) => { await q(id, 'q7_activities', ['*What’s on your routine?*', '*Tum kya kya karti ho?*'], { style: 'grid icons', live: (_v, isOn) => { if (isOn) hop(); } }); }],
-  S08A: [async (id) => { await q(id, 'q8_venue', ['*Where do you work out most often?*', '*Zyadatar workout kahan karti ho?*'], { style: 'list' }); }],
+  S03b: [async (id) => { await q(id, 'q3b_tier', ['Zoom out a little. *How would you describe the city or town you live in?*', 'Thoda zoom out karo. *Jahan tum rehti ho, woh jagah kaisi hai?*'], { style: 'list' }); }],
+  S05: [async (id) => { await q(id, 'q5_freq', ['No fibbing to your own twin. *How often do you work out, walk for fitness or play a sport?*', 'Apni twin se jhooth nahi, haan? *Workout, walk ya koi sport, kitni baar ho jata hai?*'], { style: 'list' }); }],
+  S07A: [async (id) => { await q(id, 'q7_activities', ['Roll call! *What’s on your routine?*', 'Attendance lagao! *Tum kya kya karti ho?*'], { style: 'grid icons', live: (_v, isOn) => { if (isOn) hop(); } }); }],
+  S08A: [async (id) => { await q(id, 'q8_venue', ['Pick your arena. *Where do you work out most often?*', 'Apna maidaan chuno. *Zyadatar workout kahan karti ho?*'], { style: 'list' }); }],
   S06B: [async (id) => { await q(id, 'q9_barrier', ['*No judgement — what mostly keeps you from working out?*', 'No judgement, pakka! *Workout kyun nahi ho pata, sabse bada reason kya hai?*'], { style: 'list' }); }],
   S07B: [async (id) => { await q(id, 'q10_spark', ['Okay. *What would actually help you start?*', 'Samajh gayi. *Toh start karne mein kya cheez sach mein help karegi?*'], { style: 'list' }); }],
   S09: [async (id) => {
@@ -225,7 +228,7 @@ const STEPS: Record<string, Step[]> = {
   }],
   S14: [
     async (id) => { await q(id, 'q11_outside', ['Out and about. *How often do you wear activewear outside a workout?*', 'Chalo, bahar ghoomte hain. *Workout ke alawa activewear kitni baar pehenti ho?*'], { style: 'list' }); },
-    async (id) => { await q(id, 'q18_size', ['*Do you usually find your size in activewear brands?*', '*Activewear brands mein tumhara size mil jata hai?*'], { style: 'list' }); },
+    async (id) => { await q(id, 'q18_size', ['The eternal question. *Do you usually find your size in activewear brands?*', 'Sadiyon purana sawaal. *Activewear brands mein tumhara size mil jata hai?*'], { style: 'list' }); },
   ],
   S16: [
     price('q20_spend', ['Blank tags. You write the price. *What do you usually spend on ONE activewear piece?*', 'Tag khaali hai, price tum batao. *EK activewear piece pe normally kitna kharch karti ho?*']),
@@ -235,7 +238,7 @@ const STEPS: Record<string, Step[]> = {
   ],
   S17a: [async (id) => { await q(id, 'q17a_payer', ['*Who usually pays when you buy activewear or workout clothes?*', '*Jab activewear lete ho, toh paise usually kaun deta hai?*'], { style: 'list' }); }],
   S17: [
-    async (id) => { await q(id, 'q24_channels', ['*Where do you shop for activewear?*', '*Activewear kahan se leti ho?*'], { style: 'list two' }); },
+    async (id) => { await q(id, 'q24_channels', ['Confession time. *Where do you shop for activewear?*', 'Sach batao. *Activewear kahan se leti ho?*'], { style: 'list two' }); },
     async (id) => { await q(id, 'q26_trust', ['Somebody new opens a shop. *What makes you trust a new brand?*', 'Market mein naya brand aaya hai. *Kya dekh ke us pe trust karogi?*'], { style: 'list two' }); },
   ],
   S17b: [async (id) => { await q(id, 'q27a_wear', ['Open the cupboard. *Which brands do you currently wear or buy?*', 'Zara almari kholo! *Abhi kaunse brands pehenti ya khareedti ho?*'], { style: 'tiles' }); }],
@@ -256,7 +259,7 @@ const STEPS: Record<string, Step[]> = {
     async (id) => { const w = crew(), mid = Math.floor(w.length / 2); await q(id, 'q2_age', [w.length ? 'Good company. *Your age?*' : '*Your age?*', w.length ? 'Waah, mast gang hai! *Tumhari age?*' : '*Tumhari age?*'], { style: 'grid', who: [...w.slice(0, mid), HIM, ...w.slice(mid).map((p) => ({ ...p, pose: 'wave' as const }))] }); },
     city,
   ],
-  M2: [async (id) => { await q(id, 'm2_gift_friction', ['*Ever gifted activewear? If not, what stops you?*', '*Kabhi kisi ko activewear gift kiya hai? Nahi kiya, toh kyun?*'], { style: 'list two' }); }],
+  M2: [async (id) => { await q(id, 'm2_gift_friction', ['Be honest, gift-giver. *Ever gifted activewear? If not, what stops you?*', 'Sach bolna, gift-giver. *Kabhi kisi ko activewear gift kiya hai? Nahi kiya, toh kyun?*'], { style: 'list two' }); }],
   M3: [async (id) => { await q(id, 'm3_budget', ['Blank tag, real budget. *Right gifting budget for a quality activewear set?*', 'Tag khaali hai, budget real batana. *Achhe activewear set ke liye kitna theek hai?*'], { style: 'tags', eyebrow: HONEST }); }],
   M4: [async (id) => { await q(id, 'm4_features', ['*What would make you gift activewear?*', '*Kya ho toh tum activewear gift karoge?*'], { style: 'list' }); }],
   M5: [async (id) => { await q(id, 'm5_household', ['One about home. *What holds the women in your family back from fitness?*', 'Ek baat ghar ki. *Tumhari family ki women workout kyun nahi kar paati?*'], { style: 'list' }); }],

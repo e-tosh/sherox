@@ -394,3 +394,15 @@ body[data-tone=calm] .stamped{background:#0C0C0D;color:#F3F1EC;box-shadow:0 0 0 
 #map .now small{font:600 10.5px/1.2 var(--text);letter-spacing:.14em;text-transform:uppercase;color:#F2A6BC}
 @media (min-width:860px) and (min-aspect-ratio:1/1){#map{margin:auto;border-radius:22px;border-bottom:1px solid var(--l2);padding:24px}}
 @media (prefers-reduced-motion:reduce){.stamped,.ok.auto::after,#mission .dots i.now,.legs .now i{animation:none}}
+
+/* her one-liners: a speech bubble that pops beside her */
+.quip{position:absolute;z-index:4;left:calc(14px + var(--sal));top:16px;max-width:min(78%,300px);padding:11px 16px 12px;border-radius:18px 18px 18px 4px;pointer-events:none;
+  color:#0A0A0B;background:#F6F3EE;font:800 16px/1.2 var(--display);font-stretch:82%;letter-spacing:.005em;box-shadow:0 0 0 2px #0A0A0B,4px 5px 0 0 #B38BFF,0 18px 40px -18px #000;
+  transform-origin:0 100%;animation:quipin 2.3s cubic-bezier(.2,.9,.2,1) forwards}
+.quip::after{content:"";position:absolute;left:14px;bottom:-11px;width:16px;height:12px;background:#F6F3EE;clip-path:polygon(0 0,100% 0,18% 100%);filter:drop-shadow(0 2px 0 #0A0A0B)}
+.questing .quip{top:96px}
+@keyframes quipin{0%{opacity:0;scale:.3;rotate:-9deg}9%{opacity:1;scale:1.08;rotate:2.5deg}15%{scale:.97;rotate:-1.5deg}21%{scale:1;rotate:0deg}86%{opacity:1;scale:1;translate:0 0}100%{opacity:0;scale:.96;translate:0 -8px}}
+body[data-tone=calm] .quip{box-shadow:0 0 0 2px #0C0C0D,4px 5px 0 0 #0C0C0D}
+@container (max-height:230px){.quip{top:6px;font-size:14px;padding:8px 12px}.questing .quip{top:44px}}
+@media (min-width:860px) and (min-aspect-ratio:1/1){.quip{left:8%;top:12%;font-size:19px;max-width:340px;padding:13px 19px 14px}.questing .quip{top:132px}}
+@media (prefers-reduced-motion:reduce){.quip{animation:none}}

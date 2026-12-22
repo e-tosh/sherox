@@ -189,6 +189,11 @@ opens with a short card that shows the route and moves on by itself, a tracker o
 file's, a goal names the task and never an answer, price and private pages get no marker, and there is still no score, level or
 clock. The time spent on mission cards and stamps is not counted as time on a question. The table is `QUESTS` / `STOP` in `story.ts`.
 
+**Her one-liners.** After many answers she says a short, funny line in a speech bubble and acts it out (a wave, a rattle of the
+trolley, a puff of lights, a look): "Bargaining is cardio.", "Gym or brunch? Yes." Every answer of such a question has a line in the
+same friendly tone, so none reads as the right one, and the line only appears once the answer is in. There are none on price,
+private or tender questions, or on brands. With several picks she answers the last. The lines are `QUIPS` in `cheer.ts`.
+
 **It plays like a game, without scores.** Her arms are worked out each frame so both hands close round the trolley's handle.
 What she picks is a real thing (a carrier bag, a shoe box, a bottle, a folded top) that tumbles off the shelf into the basket
 with a ring of light and a few sparks. Pointing at an answer hangs a preview of it over the trolley. Each new part of the shop
