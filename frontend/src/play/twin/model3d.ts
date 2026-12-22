@@ -5,7 +5,7 @@
  * Loaded only when the page needs it.
  */
 import {
-  ACESFilmicToneMapping, AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ExtrudeGeometry, Matrix4, Shape, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, Raycaster, CylinderGeometry, Float32BufferAttribute, DirectionalLight, DoubleSide, Group, HemisphereLight, LatheGeometry,
+  ACESFilmicToneMapping, AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ExtrudeGeometry, Matrix4, Shape, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, Raycaster, CylinderGeometry, Float32BufferAttribute, DirectionalLight, DoubleSide, Group, HemisphereLight, LatheGeometry, OctahedronGeometry,
   Mesh, MeshStandardMaterial, Texture, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace,
   TorusGeometry, Vector2, Vector3, WebGLRenderer, type Bone, type Material, type Object3D, type SkinnedMesh,
 } from 'three';
@@ -325,7 +325,7 @@ function products(): BufferGeometry[] {
 }
 function dot(): Texture { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d')!, g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return new CanvasTexture(c); }
 /** Little lights that fly out when something lands, and when you touch things. */
-function sparks(n = 72) {
+function sparks(n = 132) {
   const pos = new Float32Array(n * 3).fill(-99), vel = new Float32Array(n * 3), hue = new Float32Array(n * 3).fill(1), life = new Float32Array(n), geo = new BufferGeometry(), tones = VIVID.map((c) => new Color(c)); geo.setAttribute('position', new BufferAttribute(pos, 3)); geo.setAttribute('color', new BufferAttribute(hue, 3));
   const mat = new PointsMaterial({ vertexColors: true, size: 0.06, map: dot(), transparent: true, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true });
   const points = new Points(geo, mat); points.frustumCulled = false; let next = 0, alive = 0;
@@ -461,6 +461,10 @@ export interface Stage {
   gate(word: string): void;
   /** Called when she, the trolley or a shelf is tapped. */
   onTap(fn: (what: 'her' | 'cart' | 'shelf') => void): void;
+  /** The goal of this stop: a lit marker comes down the aisle and waits beside the trolley until the next one (false: none). */
+  target(on: boolean): void;
+  /** A mission is done: lights go up all round her and she waves. */
+  win(): void;
 }
 export function mount(host: HTMLElement): Stage {
   const canvas = document.createElement('canvas'); canvas.className = 'stage';
@@ -482,6 +486,13 @@ export function mount(host: HTMLElement): Stage {
   const ring = new Mesh(new TorusGeometry(0.2, 0.007, 6, 48), new MeshBasicMaterial({ color: '#F2A6BC', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.82; cart.add(ring);
   const ghost = new Mesh(products()[0], new MeshStandardMaterial({ color: '#F2A6BC', emissive: '#F2A6BC', emissiveIntensity: 0.55, roughness: 0.45 })); ghost.position.set(0, 1.2, 0.02); ghost.scale.setScalar(0); cart.add(ghost);
   const { arch, sign, write } = archway(glow); way.add(arch);
+  // the goal of the stop she is walking to: a turning gem on a beam of light, with a ring on the floor under it
+  const lamp = new MeshBasicMaterial({ color: '#F2A6BC', transparent: true, opacity: 0.3, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide });
+  const gem = new Mesh(new OctahedronGeometry(0.09, 0), new MeshStandardMaterial({ color: '#FFFFFF', emissive: '#F2A6BC', emissiveIntensity: 1.7, roughness: 0.2, metalness: 0.3, flatShading: true }));
+  const beam = new Mesh(new CylinderGeometry(0.014, 0.06, 1.46, 12, 1, true), lamp); beam.position.y = -0.84;
+  const halo = new Mesh(new TorusGeometry(0.17, 0.008, 6, 44), lamp); halo.rotation.x = Math.PI / 2; halo.position.y = -1.57;
+  const beacon = new Group(); beacon.add(gem, beam, halo); beacon.visible = false; way.add(beacon);
+  let aimAt = 1e9, aim = 0, aimNow = 0, winAt = -1e9, winK = -1;
   let ringAt = -1e9, peeking = 0, gateAt = 1e9, gateWord = '', passed = true, boost = 0, accent = '#F2A6BC', tapped: ((what: 'her' | 'cart' | 'shelf') => void) | null = null;
   let carting = false, walking = true, zoom = 0, shook = -1e9, face = 0, faceNow = 0, back = 0;
   const things: { m: Mesh; born: number; landed?: boolean }[] = [];
@@ -490,7 +501,7 @@ export function mount(host: HTMLElement): Stage {
     if (things.length >= 27) { const old = things.shift()!; bag.remove(old.m); (old.m.material as Material).dispose(); things.forEach((x, i) => { const [sx, sy, sz, sr] = slot(i); (x.m.userData.to as Vector3).set(sx, sy, sz); x.m.rotation.y = sr; }); }
     const m = new Mesh(products()[things.length % 4], new MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.1, roughness: 0.6 })), [x, y, z, rot] = slot(things.length); m.position.set(x, y, z); m.rotation.y = rot; m.castShadow = true; m.userData.to = new Vector3(x, y, z);
     // it comes off the shelf she is passing
-    way.updateMatrixWorld(true); bag.updateMatrixWorld(true); m.userData.from = bag.worldToLocal(shelf.set(1.1, 1.3, 0.75).applyMatrix4(way.matrixWorld)).clone();
+    way.updateMatrixWorld(true); bag.updateMatrixWorld(true); m.userData.from = bag.worldToLocal((aimNow > 0.5 ? shelf.copy(beacon.position) : shelf.set(1.1, 1.3, 0.75)).applyMatrix4(way.matrixWorld)).clone();
     bag.add(m); things.push({ m, born: now, landed: now < 0 });
   };
 
@@ -564,7 +575,11 @@ export function mount(host: HTMLElement): Stage {
       // the gateway to the next part of the shop comes down the aisle; lights fly as she goes through
       const gz = gateAt - walked; arch.visible = gz > -4.4 && gz < 4.6; arch.position.z = gz; sign.rotation.y = -way.rotation.y;
       if (!passed && gz < 0.05) { passed = true; if (!still) for (let i = 0; i < 5; i++) fx.burst(spot.set(-0.7 + i * 0.36, 2.1, 0).applyMatrix4(arch.matrixWorld), 7, 0.55); }
-    }
+      // the goal marker rides down the aisle to her, then keeps pace beside the trolley
+      aimNow += (aim - aimNow) * (still ? 1 : Math.min(1, dt * 7)); beacon.visible = aimNow > 0.03;
+      if (beacon.visible) { beacon.position.set(0.56, 1.6 + (still ? 0 : Math.sin(t * 2.4) * 0.03), Math.max(0.8, aimAt - walked)); beacon.scale.setScalar(aimNow); gem.rotation.y = t * 1.7; halo.scale.setScalar(1 + (still ? 0 : Math.sin(t * 3.1) * 0.12)); }
+    } else beacon.visible = false;
+    if (now - winAt < 1150 && !still) { const k = Math.floor((now - winAt) / 130); if (k !== winK) { winK = k; fx.burst(spot.set(Math.sin(k * 2.4) * 0.85, 1.1 + ((k * 37) % 10) * 0.1, Math.cos(k * 1.7) * 0.5), 13, 0.95); dirty = true; } }
     if (fx.step(dt)) dirty = true;
     rigs.forEach((g, i) => {
       if (!still) g.stride += dt * STEP * (1 + boost * 0.55);
@@ -604,7 +619,7 @@ export function mount(host: HTMLElement): Stage {
       frame();
       while (things.length < want) add('#F2A6BC', -1e9);
     },
-    drop(colour) { const now = performance.now(); add(colour, now); shook = now + 480; zoom = 1; if (rigs[0]) rigs[0].glance = now; dirty = true; },
+    drop(colour) { const now = performance.now(); add(colour, now); shook = now + 480; zoom = 1; if (rigs[0]) rigs[0].glance = now; if (aimNow > 0.5 && !still) { way.updateMatrixWorld(true); fx.burst(spot.copy(beacon.position).applyMatrix4(way.matrixWorld), 12, 0.6); aimNow = 1.5; } dirty = true; },
     pace(on) { if (walking === on) return; walking = on; frame(); },
     point() {
       if (!cart.visible || !W) return null;
@@ -615,7 +630,9 @@ export function mount(host: HTMLElement): Stage {
     peek(colour) { peeking = colour ? 1.5 : 0; if (colour) { if (colour.toUpperCase() === '#F2A6BC') colour = VIVID[things.length % 6]; const m = ghost.material as MeshStandardMaterial; m.color.set(colour); m.emissive.set(colour); } dirty = true; },
     gate(word) { if (!word || word === gateWord) return; const first = !gateWord; gateWord = word; if (first) return; write(word, accent); gateAt = walked + 2.4; passed = false; boost = 1.1; dirty = true; },
     onTap(fn) { tapped = fn; },
-    tint(colour) { accent = colour ?? '#F2A6BC'; const c = new Color(accent); (ring.material as MeshBasicMaterial).color.copy(c); (rim.material as MeshStandardMaterial).color.copy(c); (rim.material as MeshStandardMaterial).emissive.copy(c); handle.color.copy(c); handle.emissive.copy(c); glow.color.copy(c); glow.emissive.copy(c); dirty = true; },
+    target(on) { if (on) { if (aim && aimNow > 0.5 && !still && cart.visible) { way.updateMatrixWorld(true); fx.burst(spot.copy(beacon.position).applyMatrix4(way.matrixWorld), 9, 0.5); } aimNow = 0; aimAt = walked + (walking ? 2.3 : 0.8); } aim = on ? 1 : 0; dirty = true; },
+    win() { const now = performance.now(); winAt = now; winK = -1; boost = Math.max(boost, 0.7); ringAt = now; rigs.forEach((g) => { g.waveUntil = now + 1500; if (!still) g.hopAt = now; }); dirty = true; },
+    tint(colour) { accent = colour ?? '#F2A6BC'; const c = new Color(accent); (ring.material as MeshBasicMaterial).color.copy(c); (rim.material as MeshStandardMaterial).color.copy(c); (rim.material as MeshStandardMaterial).emissive.copy(c); handle.color.copy(c); handle.emissive.copy(c); glow.color.copy(c); glow.emissive.copy(c); lamp.color.copy(c); (gem.material as MeshStandardMaterial).emissive.copy(c); dirty = true; },
     nudge(by) { if (held < 0 && !still) rigs.forEach((g) => { g.vel += by; }); },
   };
 }

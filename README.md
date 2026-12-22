@@ -181,6 +181,14 @@ She looks about as she walks, glances at the shelf and then down at the trolley 
 eases in a touch for each pick. On the three pages that change her looks (skin, hair, clothes) she stops and turns to you.
 Pages with more than one figure (the title, the friends) keep the plain studio turntable.
 
+**Missions.** Each part of the shop is a mission with a goal, and every question is a stop on it: *Build your twin*, *Find her move*,
+*Style the fit*, *Price check*, *Find your crew* (the ally quest has four of its own, and the bonus round is a bonus mission). A mission
+opens with a short card that shows the route and moves on by itself, a tracker over the scene names the goal of the current stop
+("Pack her routine"), a lit marker comes down the aisle to mark where the pick will come from, and finishing the last stop brings a
+"Mission complete" stamp. Tapping the tracker lists all missions. Missions only group the screens: the order is still the survey
+file's, a goal names the task and never an answer, price and private pages get no marker, and there is still no score, level or
+clock. The time spent on mission cards and stamps is not counted as time on a question. The table is `QUESTS` / `STOP` in `story.ts`.
+
 **It plays like a game, without scores.** Her arms are worked out each frame so both hands close round the trolley's handle.
 What she picks is a real thing (a carrier bag, a shoe box, a bottle, a folded top) that tumbles off the shelf into the basket
 with a ring of light and a few sparks. Pointing at an answer hangs a preview of it over the trolley. Each new part of the shop

@@ -5,7 +5,7 @@ import { CITIES } from '../survey/engine';
 import type { Option } from '../survey/types';
 import { h, haptic } from '../ui/dom';
 import { answerIcon, icon } from '../ui/icons';
-import { cart as stageCart, cartPoint, drop, flip, gate, nudge, onTap, peek, show, spin, tint, type Actor } from './stage';
+import { cart as stageCart, cartPoint, drop, flip, gate, nudge, onTap, peek, show, spin, target, tint, win, type Actor } from './stage';
 export type { Actor };
 
 /** A line in English and Hinglish. A plain string is looked up in i18n/hinglish.json. *stars* mark the question itself. */
@@ -79,6 +79,44 @@ export function confetti(on: boolean) {
   document.querySelector('.confetti')?.remove(); if (!on || still) return;
   const c = ['#F2A6BC', '#F3F1EC', '#8A8A8F'];
   $('scene').append(h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 18 }, (_, i) => h('i', { style: `left:${(i * 37) % 100}%;background:${c[i % c.length]};animation-delay:${(i % 9) * 0.18}s;--r:${(i * 47) % 360}deg` }))));
+}
+
+// ---------------- the mission she is on ----------------
+/** One mission on the list: done, the one she is on, or still ahead. */
+export interface Leg { name: string; state: 'done' | 'now' | 'next' }
+/** What the tracker shows: which mission, the goal of this stop, and how many stops it has. Never a score or a clock. */
+export interface Quest { label: string; name: string; goal: string; stop: number; stops: number; legs: Leg[] }
+let quest: Quest | null = null;
+const tracker = h('button', { type: 'button', id: 'mission', hidden: true, onclick: () => openMap() });
+$('scene').append(tracker);
+/** The route as a row of numbered stamps joined by a line. */
+export function strip(legs: Leg[]) {
+  return h('ol', { class: 'legs' }, legs.map((x, i) => h('li', { class: x.state, 'aria-current': x.state === 'now' ? 'step' : null }, h('i', null, x.state === 'done' ? icon('check', 13) : String(i + 1)), h('span', null, x.name))));
+}
+/** Put the mission tracker up (or away, with null). It only redraws when something on it has changed. */
+export function mission(q: Quest | null) {
+  const was = quest ? `${quest.label}|${quest.goal}|${quest.stop}` : ''; quest = q; tracker.hidden = !q; document.body.classList.toggle('questing', !!q); if (!q) return;
+  if (was === `${q.label}|${q.goal}|${q.stop}`) return;
+  tracker.setAttribute('aria-label', `${q.label}: ${q.name}. ${q.goal}. ${l(['See all missions', 'Saare missions dekho'])}`);
+  tracker.replaceChildren(h('small', null, q.label, h('em', null, q.name)), h('b', null, q.goal),
+    h('span', { class: 'dots', 'aria-hidden': 'true' }, Array.from({ length: q.stops }, (_, i) => h('i', { class: i < q.stop ? 'done' : i === q.stop ? 'now' : '' }))));
+  tracker.classList.remove('new'); void tracker.offsetWidth; tracker.classList.add('new');
+}
+/** The goal marker in the aisle: on while a stop is waiting for its answer. */
+export const aim = (on: boolean) => target(on && !tools.hidden);
+/** A mission is done: a stamp comes down over the scene, lights go up, she waves. */
+export function stamp(top: string, name: string) {
+  document.querySelector('.stamped')?.remove(); win(); sfx('reveal'); haptic(18); announce(`${top}: ${name}`);
+  const el = $('scene').appendChild(h('div', { class: 'stamped', 'aria-hidden': 'true' }, h('small', null, top), h('b', null, name))); setTimeout(() => el.remove(), 1500);
+}
+function openMap() {
+  if (!quest) return;
+  let d = document.getElementById('map') as HTMLDialogElement | null; if (!d) { d = document.body.appendChild(h('dialog', { id: 'map' })); d.addEventListener('close', () => sfx('close')); d.addEventListener('click', (e) => { if (e.target === d) d!.close(); }); }
+  d.replaceChildren(
+    h('div', { class: 'carthead' }, h('h2', null, l(['Your missions', 'Tumhare missions'])), h('button', { type: 'button', class: 'round', 'aria-label': t('Close'), onclick: () => d!.close() }, icon('close', 18))),
+    strip(quest.legs), h('p', { class: 'now' }, h('small', null, l(['This stop', 'Yeh stop'])), quest.goal),
+    h('p', { class: 'fine' }, l(['Each mission is a part of the shop. No score and no clock: go at your own pace.', 'Har mission shop ka ek hissa hai. Na score, na timer: aaram se khelo.'])));
+  sfx('open'); d.showModal();
 }
 
 // ---------------- you answer ----------------

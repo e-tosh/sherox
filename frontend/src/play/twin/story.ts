@@ -14,7 +14,7 @@ import { FACTS, MILESTONES, PRAISE, QUIET } from './cheer';
 import { allyCard, FIELD, toBlob, twinCard } from './card';
 import type { Hair, Look, Who } from './figure';
 import { pace, shot } from './stage';
-import { announce, ask, cast, confetti, guard, hideAnswers, hop, keepBrand, l, Left, morph, newTurn, page, setCart, sheet, shout, toast, wait, writeCity, writeText, type Actor, type L, type Tone } from './ui';
+import { aim, announce, ask, cast, confetti, guard, hideAnswers, hop, keepBrand, l, Left, mission, morph, newTurn, page, setCart, sheet, shout, stamp, strip, toast, wait, writeCity, writeText, type Actor, type L, type Leg, type Tone } from './ui';
 
 const $ = (id: string) => document.getElementById(id)!;
 const A = () => store.s.answers;
@@ -46,6 +46,70 @@ const AT: Record<string, string> = {
   M1: 'you', M2: 'gift', M3: 'spend', M4: 'gift', M5: 'home', M6: 'spend', M7: 'crew',
 };
 const ORDER = ['you', 'move', 'wear', 'spend', 'crew'];
+
+// ---------------- missions: each part of the shop is one, and every question is a stop on it ----------------
+/**
+ * A mission groups the screens of one part of the shop under a goal. The order of the screens is still the survey file's:
+ * a mission never moves a question, hides one or hints at an answer. There is no score, level or clock.
+ */
+interface Mission { key: string; name: L; brief: L; at: string[] }
+const QUESTS: Mission[] = [
+  { key: 'twin', name: ['Build your twin', 'Apni twin banao'], brief: ['Before she can shop, she has to be you. *Mission one: make her yours.*', 'Shopping se pehle use tum jaisa banna hai. *Mission one: use apna banao.*'], at: ['S02', 'S03', 'S03b'] },
+  { key: 'move', name: ['Find her move', 'Uska move dhoondo'], brief: ['Next, the training floor. *Show her how you really move.*', 'Ab training floor. *Use dikhao tum asal mein kaise move karti ho.*'], at: ['S05', 'S07A', 'S08A', 'S06B', 'S07B'] },
+  { key: 'wear', name: ['Style the fit', 'Fit style karo'], brief: ['Into the fitting rooms. *Dress her the way you dress.*', 'Chalo fitting room. *Use waise taiyaar karo jaise tum hoti ho.*'], at: ['S09', 'S10', 'S10b', 'S11', 'S12', 'S12b', 'S12c', 'S13', 'S13RH'] },
+  { key: 'spend', name: ['Price check', 'Price check'], brief: ['On to the till. *Tell her how you shop and what you pay.*', 'Ab billing counter. *Batao tum kaise shop karti ho aur kitna deti ho.*'], at: ['S14', 'S16', 'S17a', 'S17', 'S17b', 'S17c'] },
+  { key: 'crew', name: ['Find your crew', 'Apna crew dhoondo'], brief: ['Last stop, the meet-up corner. *Someone is waiting for you.*', 'Last stop, meet-up corner. *Koi tumhara wait kar raha hai.*'], at: ['S18'] },
+];
+const ALLY_QUESTS: Mission[] = [
+  { key: 'people', name: ['Pick your people', 'Apne log chuno'], brief: ['Today you shop for her. *Mission one: tell me who she is.*', 'Aaj tum uske liye shopping kar rahe ho. *Mission one: batao woh kaun hai.*'], at: ['M1'] },
+  { key: 'gift', name: ['The gift run', 'Gift run'], brief: ['Down the gifting aisle. *What gets a gift into the trolley?*', 'Gifting aisle mein chalo. *Trolley mein gift kab aata hai?*'], at: ['M2', 'M3', 'M4'] },
+  { key: 'home', name: ['Back home', 'Ghar ki baat'], brief: ['One stop at home. *What gets in her way?*', 'Ek stop ghar pe. *Unke raaste mein kya aata hai?*'], at: ['M5'] },
+  { key: 'brands', name: ['Brand check', 'Brand check'], brief: ['Last aisle, the brand wall. *Whose name do you trust?*', 'Last aisle, brand wall. *Kis naam pe trust hai?*'], at: ['M6', 'M7'] },
+];
+const BONUS: Mission = { key: 'bonus', name: ['Bonus mission', 'Bonus mission'], brief: ['One more lap, only if you like. *The bonus mission.*', 'Ek aur round, mann ho toh. *Bonus mission.*'], at: ['S20', 'S21'] };
+/** The goal of each stop, one per page of its screen. It names the task and never an answer. */
+const STOP: Record<string, L[]> = {
+  S02: [['Match her skin tone', 'Uska skin tone match karo'], ['Give her your hair', 'Use apne jaise baal do']], S03: [['Set her age', 'Uski age set karo'], ['Set her home town', 'Uska sheher set karo']], S03b: [['Describe her town', 'Uski jagah kaisi hai, batao']],
+  S05: [['Log how often she moves', 'Kitni baar move karti hai, likho']], S07A: [['Pack her routine', 'Uska routine pack karo']], S08A: [['Choose her training spot', 'Uski workout ki jagah chuno']], S06B: [['Name what gets in the way', 'Raaste mein kya aata hai, batao']], S07B: [['Find her starting spark', 'Uska starting spark dhoondo']],
+  S09: [['Choose her outfit', 'Uska outfit chuno']], S10: [['Set her coverage', 'Uska coverage set karo']], S10b: [['Say what decides it', 'Yeh kis se decide hota hai, batao']], S11: [['Paint her colours', 'Uske colours bharo']], S12: [['Smash three pet peeves', 'Teen pet peeves tod do']],
+  S12b: [['A private stop', 'Ek private stop']], S12c: [['A private stop', 'Ek private stop']], S13: [['Plant two green flags', 'Do green flags lagao'], ['Plant one red flag', 'Ek red flag lagao']], S13RH: [['Fix the glitch', 'Glitch theek karo']],
+  S14: [['Take her outside', 'Use bahar le chalo'], ['Check her size', 'Uska size check karo']], S16: [['Write the first tag', 'Pehla tag likho'], ['Tag the sports bra', 'Sports bra ka tag likho'], ['Tag the leggings', 'Leggings ka tag likho'], ['Tag the matching set', 'Matching set ka tag likho']],
+  S17a: [['Say who pays', 'Kaun pay karta hai, batao']], S17: [['Mark where she shops', 'Kahan shop karti hai, mark karo'], ['Say what earns trust', 'Trust kaise banta hai, batao']], S17b: [['Open her cupboard', 'Uski almari kholo']], S17c: [['Write her wish list', 'Uski wishlist likho']],
+  S18: [['Answer the invite', 'Invite ka jawab do']], S20: [['Stop the scroll', 'Scroll roko'], ['Name a favourite', 'Ek favourite batao']], S21: [['Say the honest thing', 'Dil ki baat bolo'], ['Tell us how you got here', 'Yahan kaise pahunche, batao'], ['Claim early access', 'Early access lo']],
+  M1: [['Choose who she is', 'Woh kaun hai, chuno'], ['Set your age', 'Apni age set karo'], ['Set your home town', 'Apna sheher set karo']], M2: [['Say what stops a gift', 'Gift kyun rukta hai, batao']], M3: [['Write the gift budget', 'Gift ka budget likho']],
+  M4: [['Say what makes it a gift', 'Gift kab banta hai, batao']], M5: [['Name what holds them back', 'Unhe kya rokta hai, batao']], M6: [['Mark the brands you trust', 'Trusted brands mark karo']], M7: [['Vote on a men’s line', 'Men’s line pe vote karo']],
+};
+const quests = () => (ally() ? ALLY_QUESTS : QUESTS);
+const questOf = (id: string): Mission | null => (BONUS.at.includes(id) ? BONUS : quests().find((m) => m.at.includes(id)) ?? null);
+const briefed = new Set<string>(), cleared = new Set<string>();
+/** The stops of a mission on this player's own route, in the survey's order. */
+function stopsOf(m: Mission): string[] {
+  const out: string[] = []; let id: string | null = m.at.find((x) => store.s.history.includes(x)) ?? m.at[0];
+  while (id && m.at.includes(id) && !out.includes(id)) { out.push(id); const sc = screen(id); let n: string | null = nextId(sc, A()) ?? (sc.next && typeof sc.next !== 'string' ? sc.next[sc.next.length - 1].to : null); if (young()) while (n && SKIP_YOUNG.includes(n)) n = 'S13'; id = n; }
+  return out;
+}
+const legs = (m: Mission): Leg[] => (m === BONUS ? [{ name: l(m.name), state: 'now' as const }] : quests().map((x, i, all) => ({ name: l(x.name), state: x === m ? 'now' as const : i < all.indexOf(m) || cleared.has(x.key) ? 'done' as const : 'next' as const })));
+const tag = (m: Mission): L => { const all = quests(), i = all.indexOf(m); return i < 0 ? ['Bonus', 'Bonus'] : [`Mission ${i + 1}/${all.length}`, `Mission ${i + 1}/${all.length}`]; };
+/** The tracker over the scene: which mission, and the goal of the stop she is at. */
+function track() {
+  const id = store.current, m = questOf(id); if (!m || !STOP[id]) { mission(null); return; }
+  const all = stopsOf(m), at = Math.max(0, all.indexOf(id));
+  mission({ label: l(tag(m)), name: l(m.name), goal: l(STOP[id][Math.min(beat, STOP[id].length - 1)]), stop: at, stops: all.length, legs: legs(m) });
+}
+/** The mission card: where she is headed and why. It moves on by itself; its time is not counted as time on a question. */
+async function brief(id: number, m: Mission) {
+  store.recordDwell();
+  try {
+    hideAnswers(); sfx('flag'); mission(null); const n = stopsOf(m).length;
+    turnTo(m.brief, { eyebrow: [`${l(tag(m))} · ${l(m.name)}`, `${l(tag(m))} · ${l(m.name)}`], sub: [`${n} ${n === 1 ? 'stop' : 'stops'} · no score, no clock`, `${n} ${n === 1 ? 'stop' : 'stops'} · na score, na timer`], who: [hero()] }); mission(null);
+    await sheet<void>(id, 'bare brief', (done) => { const go = h('button', { type: 'button', class: 'ok auto', onclick: () => { sfx('start'); haptic(10); done(); } }, l(['Start mission', 'Mission shuru'])); setTimeout(done, 3000); return [strip(legs(m)), go]; });
+  } finally { store.resumeClock(); }
+}
+/** The mission is done: its stamp, before the next card. */
+async function clear(id: number, m: Mission) {
+  store.recordDwell();
+  try { hideAnswers(); aim(false); stamp(l(['Mission complete', 'Mission complete!']), l(m.name)); await wait(id, 1350); } finally { store.resumeClock(); }
+}
 interface Turn { sub?: L; tone?: Tone; lock?: boolean; eyebrow?: L; who?: Actor[] }
 /** Turn the page: her on the stage, the chapter's colour, the words. */
 function turnTo(says: L, o: Turn = {}) {
@@ -55,6 +119,7 @@ function turnTo(says: L, o: Turn = {}) {
   morph(() => keepBrand(null));
   pace(!['S02', 'S09', 'S11'].includes(store.current));   // choosing her looks: she stops and turns to you
   const picks = inCart(); setCart(o.who && o.who.length > 1 ? null : picks.length, inCart);
+  aim(false); if (o.tone === 'win' || o.tone === 'fact') mission(null); else track();
 }
 /** Everything she has picked so far, as the things in her trolley. Body-comfort answers stay private even here. */
 const HUSH = ['q12b_body'];
@@ -81,6 +146,7 @@ interface Q extends Turn { style: string; stay?: boolean; live?: (v: string, on:
 async function q(id: number, key: string, says: L, o: Q): Promise<string[]> {
   const f = o.field ?? F(key);
   hideAnswers(); turnTo(says, { ...o, sub: o.sub ?? (f.max ? t('pick up to {n}').replace('{n}', String(f.max)) : f.multi ? ALL : f.required ? '' : t('Optional')) });
+  aim(!!questOf(store.current) && o.style !== 'tags' && !o.lock);   // price and private pages stay plain: no marker to chase
   const v = await ask(id, { opts: o.opts ?? f.options!, style: o.style, now: have(key), multi: f.multi, max: f.max, optional: !f.required, stay: o.stay, live: o.live, pic: o.pic });
   if (v.length || A()[key] !== undefined) store.set(key, f.multi ? v : v[0] ?? null);
   const other = f.options?.find((x) => x.other && v.includes(x.value));
@@ -333,7 +399,7 @@ async function end(id: number) {
   turnTo(['*Game complete — thank you!*', 'Ho gaya! *Thank you yaar, maza aa gaya!*'], { tone: 'fact', eyebrow: ['The end', 'The end'], who: [{ ...hero(), pose: 'wave' }], sub: contact.sent ? t('You’re on the list — we’ll send your early-access code.') : t('Your answers are in. Every tap helps design activewear that actually works for you.') });
   const text = t('Build your Movement Twin — a 3-min game shaping activewear made for Indian women: {url}');
   await sheet<void>(id, 'prize', (done) => [wa(text, t('Invite a friend on WhatsApp')), h('button', { type: 'button', class: 'btn', onclick: () => done() }, icon('again', 18), t('Play again (just for fun)'))]);
-  hideAnswers(); store.restart(); Object.assign(contact, { value: '', sent: false, news: false }); told.clear(); answered = reached = 0; milestone = '';
+  hideAnswers(); store.restart(); Object.assign(contact, { value: '', sent: false, news: false }); told.clear(); briefed.clear(); cleared.clear(); answered = reached = 0; milestone = '';
 }
 
 // ---------------- title page ----------------
@@ -345,7 +411,7 @@ function news(): string[] {
   return o.length ? o : [live && live.peeves_smashed > 0 ? t('{n} pet peeves smashed so far').replace('{n}', live.peeves_smashed.toLocaleString('en-IN')) : t('Be one of the first 100 founding co-creators')];
 }
 async function title(id: number) {
-  setCart(null);
+  setCart(null); mission(null);
   const land = $('land'), s = screen('S00'); let n = 0, begin = () => {};
   hideAnswers(); document.body.dataset.tone = 'sun'; $('say').replaceChildren(); cast(duo());
   const draw = () => {
@@ -394,11 +460,14 @@ export async function play(from = 0) {
     for (;;) {
       const s = screen(store.current), steps = STEPS[s.id]; on$ = s.id; if (s.id !== 'S00') arm();
       if (s.completesStage === 1) store.complete(1);   // the reveal never waits for the network
+      const m = questOf(s.id);
+      if (m && beat === 0 && !briefed.has(m.key) && !cleared.has(m.key)) { briefed.add(m.key); bar(); await brief(id, m); } else if (m) briefed.add(m.key);
       for (; beat < steps.length; beat++) { bar(); await steps[beat](id); }
       await story(id, s.id);
       beat = 0; if (s.kind === 'end') { await wait(id, 0); continue; }
       let n = jumpTo || nextId(s, A())!; jumpTo = '';
       if (young()) while (SKIP_YOUNG.includes(n)) n = 'S13';
+      if (m && questOf(n) !== m && !cleared.has(m.key)) { cleared.add(m.key); await clear(id, m); }
       if (s.completesStage === 2) store.complete(2);
       store.go(n);
     }

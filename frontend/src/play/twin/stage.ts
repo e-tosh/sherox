@@ -25,7 +25,7 @@ export function show(host: HTMLElement, people: Actor[], label: string) {
   void load().then((m) => {
     if (!want) return;
     if (m && !live && !flat) { try { live = m.mount(want.host); } catch { flat = true; } } else if (!m) flat = true;
-    if (live) { live.set(want.people, want.label); live.pace(striding); live.cart(carted); if (worded) live.gate(worded); if (onTapped) live.onTap(onTapped); if (lit) live.tint(lit); } else drawFlat();
+    if (live) { live.set(want.people, want.label); live.pace(striding); live.cart(carted); if (worded) live.gate(worded); if (onTapped) live.onTap(onTapped); live.target(aimed); if (lit) live.tint(lit); } else drawFlat();
   });
 }
 let carted: number | null = null, lit: string | null = null;
@@ -41,6 +41,11 @@ let worded = '', onTapped: ((what: 'her' | 'cart' | 'shelf') => void) | null = n
 /** The next part of the shop has a name: its gateway comes down the aisle. */
 export function gate(word: string) { worded = word; live?.gate(word); }
 export function onTap(fn: (what: 'her' | 'cart' | 'shelf') => void) { onTapped = fn; live?.onTap(fn); }
+let aimed = false;
+/** The goal of this stop: a lit marker beside the trolley (false: none on this page). */
+export function target(on: boolean) { aimed = on; live?.target(on); }
+/** A mission is done. */
+export const win = () => live?.win();
 let striding = true;
 /** Walking, or stopped at the trolley and turned to you. */
 export function pace(on: boolean) { striding = on; live?.pace(on); }
