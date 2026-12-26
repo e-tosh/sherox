@@ -1,11 +1,12 @@
 /** One page at a time: the colour of the chapter, the question in big type, her in the middle, and your answers on the tray. */
 import { lang, t } from '../i18n';
-import { sfx } from '../sfx';
+import { sfx, voice } from '../sfx';
 import { CITIES } from '../survey/engine';
 import type { Option } from '../survey/types';
 import { h, haptic } from '../ui/dom';
 import { answerIcon, icon } from '../ui/icons';
-import { cart as stageCart, cartPoint, drop, flip, gate, nudge, onTap, peek, react, show, spin, target, tint, win, type Actor } from './stage';
+import { ALIAS, TOWNS } from './cheer';
+import { cart as stageCart, cartPoint, drop, flip, gate, headPoint, move, nudge, talk, onTap, peek, react, show, spin, target, tint, win, type Actor, type Move } from './stage';
 export type { Actor };
 
 /** A line in English and Hinglish. A plain string is looked up in i18n/hinglish.json. *stars* mark the question itself. */
@@ -59,7 +60,14 @@ export function page(p: Page) {
     if (small) say.append(h('p', { id: 'sub' }, small));
     say.classList.remove('in'); void say.offsetWidth; say.classList.add('in'); paint();
   });
-  announce(`${full.replaceAll('*', '')} ${small}`);
+  announce(`${full.replaceAll('*', '')} ${small}`); speak(full);
+}
+let spoken = 0;
+/** She says the line: her mouth moves, her hand comes up, and (with sound on) a few soft syllables go with it. */
+function speak(line: string) {
+  const n = Math.min(9, Math.max(3, Math.round(line.replaceAll('*', '').split(/\s+/).length * 0.8))), mine = ++spoken; if (still) return;
+  setTimeout(() => { if (mine === spoken) talk(380 + n * 150); }, 320);
+  for (let i = 0; i < n; i++) setTimeout(() => { if (mine === spoken) voice(430 + ((i * 97 + line.length * 13) % 7) * 34 + (i === n - 1 && line.includes('?') ? 150 : 0)); }, 420 + i * 150);
 }
 
 // ---------------- her ----------------
@@ -76,10 +84,67 @@ export function shout(says: L, big = false) {
   document.querySelector('.yay')?.remove(); const el = $('scene').appendChild(h('div', { class: `yay${big ? ' big' : ''}`, 'aria-hidden': 'true' }, l(says))); setTimeout(() => el.remove(), big ? 1900 : 1200);
 }
 /** She says a line of her own in a speech bubble and acts it out. Like a shout, it never holds the game up. */
-export function quip(says: L, how: 'wave' | 'rattle' | 'spark' | 'nod' = 'nod') {
+export function quip(says: L, how: 'wave' | 'rattle' | 'spark' | 'nod' = 'nod', feel?: readonly [Move | '', string]) {
   document.querySelector('.quip')?.remove(); document.querySelector('.yay')?.remove(); const text = l(says);
   const el = $('scene').appendChild(h('div', { class: 'quip', 'aria-hidden': 'true' }, text)); setTimeout(() => el.remove(), 2300);
-  if (!still) react(how); sfx('pop'); announce(text);
+  if (feel?.[0] && !still) act(feel[0]); else if (!still) react(how);
+  if (feel?.[1]) emote(feel[1]); sfx('pop'); announce(text);
+}
+/** She does a move: a dance, a yoga pose, a jump for joy. */
+export function act(what: Move) { if (!still) move(what); }
+/** A feeling floats up from her head: three of the same little picture, one after another. */
+export function emote(what: string) {
+  if (still) return; const p = headPoint(), q = $('scene').getBoundingClientRect(), x = p ? p.x - q.left : q.width * 0.5, y = p ? Math.max(40, p.y - q.top) : q.height * 0.3;
+  for (let i = 0; i < 3; i++) { const el = $('scene').appendChild(h('i', { class: 'emo', 'aria-hidden': 'true', style: `left:${x}px;top:${y}px;--dx:${(i - 1) * 34}px;animation-delay:${i * 130}ms` }, what)); setTimeout(() => el.remove(), 1700 + i * 130); }
+}
+
+// ---------------- the postcard from her city ----------------
+const B = (x: number, w: number, hh: number) => `<rect x="${x}" y="${160 - hh}" width="${w}" height="${hh}"/>`;
+const dome = (cx: number, y: number, r: number) => `<path d="M${cx - r} ${y}A${r} ${r * 1.15} 0 0 1 ${cx + r} ${y}Z"/><rect x="${cx - 1}" y="${y - r * 1.15 - 8}" width="2" height="9"/>`;
+const arch = (cx: number, w: number, hh: number) => `<path class="cut" d="M${cx - w / 2} 160V${160 - hh + w / 2}A${w / 2} ${w / 2} 0 0 1 ${cx + w / 2} ${160 - hh + w / 2}V160Z"/>`;
+const city = () => [B(4, 26, 62), B(34, 20, 96), B(58, 30, 48), B(300, 24, 84), B(328, 32, 58), B(364, 22, 104), B(388, 16, 40)].join('');
+/** Each city's best-known outline, drawn from blocks, domes and arches on a strip 400 wide and 160 tall. */
+const SKY: Record<string, () => string> = {
+  // the Gateway of India, and the Sea Link behind it
+  mumbai: () => `<g class="far"><path d="M250 160V52h6V160Z"/><path class="wire" d="M253 54L196 160M253 54L214 160M253 54L232 160M253 54L310 160M253 54L292 160M253 54L274 160"/><rect x="180" y="138" width="220" height="5"/></g>${B(4, 22, 70)}${B(30, 18, 104)}${B(350, 20, 92)}${B(374, 24, 60)}
+    <rect x="96" y="76" width="118" height="84"/><rect x="88" y="70" width="134" height="8"/>${dome(155, 70, 22)}${B(84, 16, 104)}${B(210, 16, 104)}${dome(92, 56, 9)}${dome(218, 56, 9)}${arch(155, 34, 62)}${arch(116, 14, 40)}${arch(194, 14, 40)}`,
+  // India Gate, and the Qutub Minar
+  delhi: () => `${city()}<path d="M300 160L306 34h10l6 126Z"/><rect x="303" y="70" width="16" height="3"/><rect x="302" y="104" width="18" height="3"/>
+    <rect x="112" y="58" width="100" height="102"/><rect x="104" y="50" width="116" height="10"/><rect x="124" y="38" width="76" height="13"/><rect x="140" y="28" width="44" height="11"/>${arch(162, 40, 76)}`,
+  // the Vidhana Soudha
+  bengaluru: () => `${city()}<rect x="84" y="104" width="190" height="56"/><rect x="76" y="96" width="206" height="9"/><rect x="150" y="70" width="58" height="28"/>${dome(179, 70, 24)}${dome(100, 96, 10)}${dome(258, 96, 10)}
+    ${[96, 114, 132, 150, 168, 186, 204, 222, 240, 258].map((x) => `<rect class="cut" x="${x}" y="114" width="7" height="46"/>`).join('')}<circle class="tree" cx="52" cy="140" r="16"/><circle class="tree" cx="296" cy="144" r="13"/>`,
+  // the Charminar
+  hyderabad: () => `${city()}<rect x="118" y="84" width="92" height="76"/><rect x="112" y="76" width="104" height="9"/><rect x="126" y="62" width="76" height="14"/>
+    ${[112, 204].map((x) => `<rect x="${x}" y="24" width="12" height="136"/>${dome(x + 6, 24, 8)}<rect x="${x - 3}" y="56" width="18" height="4"/><rect x="${x - 3}" y="84" width="18" height="4"/>`).join('')}${arch(164, 44, 62)}`,
+  // Howrah Bridge, and the Victoria Memorial
+  kolkata: () => `${B(4, 22, 60)}<path class="wire" d="M40 160V60h8V160M150 160V60h8V160M40 62Q99 108 158 62M48 62L48 118M70 80V118M99 86V118M128 80V118M158 62Q230 120 262 118M40 62Q10 100 0 104"/><rect x="0" y="116" width="268" height="6"/>
+    <rect x="286" y="104" width="104" height="56"/>${dome(338, 104, 26)}${dome(296, 104, 8)}${dome(380, 104, 8)}${arch(338, 20, 40)}`,
+  // the lighthouse on Marina Beach, and Central station
+  chennai: () => `${B(4, 26, 56)}<path d="M60 160L66 40h14l6 120Z"/><rect x="62" y="30" width="22" height="11"/><path class="wire" d="M73 30L20 18M73 30L130 14"/>
+    <rect x="170" y="100" width="170" height="60"/><rect x="240" y="48" width="30" height="112"/><path d="M236 48L255 22L274 48Z"/><circle class="cut" cx="255" cy="66" r="8"/>${[176, 326].map((x) => `<rect x="${x}" y="78" width="14" height="82"/><path d="M${x - 2} 78L${x + 7} 62L${x + 16} 78Z"/>`).join('')}${B(360, 30, 74)}`,
+  // the gate of Shaniwar Wada, and the hills
+  pune: () => `<path class="far" d="M0 160V96Q60 50 130 92Q190 40 270 88Q330 54 400 96V160Z"/><rect x="92" y="96" width="216" height="64"/>${[92, 124, 156, 188, 220, 252, 284].map((x) => `<rect x="${x}" y="88" width="16" height="9"/>`).join('')}
+    <path d="M70 160V84a22 22 0 0 1 44 0V160ZM286 160V84a22 22 0 0 1 44 0V160Z"/>${arch(200, 44, 54)}`,
+  // the Hawa Mahal
+  jaipur: () => `${B(4, 26, 52)}${B(366, 28, 60)}${[[70, 260, 44], [92, 216, 74], [114, 172, 98], [136, 128, 118], [158, 84, 134], [180, 40, 146]].map(([x, w, hh]) => `<rect x="${x}" y="${160 - hh}" width="${w}" height="${hh}"/>${dome(x + 10, 160 - hh, 9)}${dome(x + w - 10, 160 - hh, 9)}`).join('')}${dome(200, 14, 12)}
+    ${[84, 112, 140, 168, 196, 224, 252, 280, 308].map((x) => arch(x + 4, 12, 30)).join('')}${[126, 154, 182, 210, 238, 266].map((x) => `<path class="cut" d="M${x} 110V96a5 5 0 0 1 10 0V110Z"/>`).join('')}`,
+};
+const RIDE: Record<string, string> = {
+  train: '<rect x="0" y="6" width="150" height="22" rx="5"/><path class="cut" d="M8 11h20v8H8zM34 11h20v8H34zM60 11h20v8H60zM86 11h20v8H86zM112 11h30v8H112z"/>',
+  metro: '<rect x="0" y="6" width="130" height="20" rx="10"/><path class="cut" d="M12 11h22v7H12zM40 11h22v7H40zM68 11h22v7H68zM96 11h24v7H96z"/>',
+  tram: '<rect x="0" y="8" width="84" height="20" rx="4"/><path class="cut" d="M6 12h14v8H6zM26 12h14v8H26zM46 12h14v8H46zM66 12h12v8H66z"/><path class="wire" d="M42 8V0M30 0H54"/>',
+  auto: '<path d="M4 28V16Q6 4 22 4h14q8 0 10 12v12Z"/><path class="cut" d="M12 16Q13 8 22 8h6v8Z"/><circle cx="12" cy="28" r="4"/><circle cx="40" cy="28" r="4"/>',
+};
+/** Her city's postcard: the skyline comes up, the name stamps in, something local rolls past. It is over in a moment and asks nothing. */
+export function postcard(name: string): number {
+  const town = name.trim(), key = town.toLowerCase(), k = ALIAS[key] ?? key, known = TOWNS[k]; if (!town || still) return 0;
+  document.querySelector('.pc')?.remove();
+  const art = h('div', { class: 'sky' }); art.innerHTML = `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${(SKY[known?.sky ?? ''] ?? city)()}</svg>`;
+  const ride = h('div', { class: 'ride' }); ride.innerHTML = `<svg viewBox="0 0 150 32" aria-hidden="true">${RIDE[known?.ride ?? 'auto']}</svg>`;
+  const el = $('scene').appendChild(h('div', { class: `pc${known ? ` c-${known.sky}` : ''}`, 'aria-hidden': 'true' }, h('i', { class: 'sun' }), art, ride,
+    h('div', { class: 'words' }, h('small', null, l(['Greetings from', 'Namaste from'])), h('b', { style: `font-size:clamp(24px,${Math.min(17, 150 / town.length).toFixed(1)}cqw,92px)` }, town), h('span', null, known ? l(known.says) : l(['Pinned on our map.', 'Hamare map pe pin ho gaya.'])))));
+  sfx('whoosh'); setTimeout(() => sfx('flag'), 420); act('namaste'); setTimeout(() => el.remove(), 3000); return 2700;
 }
 export function confetti(on: boolean) {
   document.querySelector('.confetti')?.remove(); if (!on || still) return;
@@ -163,14 +228,20 @@ export async function ask(id: number, a: Ask): Promise<string[]> {
   let cur = (a.now ?? []).filter((v) => a.opts.some((o) => o.value === v));
   const bs = a.opts.map((o, i) => button(o, i, a)), min = a.min ?? (a.optional ? 0 : 1);
   const ok = h('button', { type: 'button', class: 'ok' });
+  // the kind of round this is, and for a pick-several round how many are in. Price and private pages stay plain.
+  const plain = a.style.includes('tags') || !!document.querySelector('#eyebrow .lock'), tally = h('b');
+  const kind: L = a.style.includes('stamp') ? ['Smash round', 'Tod-phod round'] : a.style.includes('pair') ? ['This or that', 'Yeh ya woh'] : a.multi && a.max ? ['Top picks', 'Top picks'] : a.multi ? ['Mix and match', 'Mix and match'] : a.stay ? ['Try it on', 'Try karke dekho'] : ['One tap', 'Ek tap'];
+  const head = plain ? null : h('div', { class: 'mode' }, h('span', null, h('i'), h('i'), h('i'), l(kind)), a.multi ? tally : null);
+  let had = -1;
   const show = () => {
+    if (a.multi && cur.length !== had) { had = cur.length; tally.textContent = a.max ? `${cur.length}/${a.max}` : cur.length ? `${cur.length} ${l(['in', 'ho gaye'])}` : ''; tally.classList.remove('bump'); void tally.offsetWidth; tally.classList.add('bump'); }
     bs.forEach((b, i) => { const on = cur.includes(a.opts[i].value); if (hold) b.setAttribute('aria-pressed', String(on)); else b.classList.toggle('was', on); });
-    ok.disabled = cur.length < min; ok.textContent = !cur.length && a.optional ? t('Skip') : min > 1 && cur.length < min ? `${cur.length}/${min}` : a.ok ?? l(['That’s it', 'Ho gaya!']);
+    ok.disabled = cur.length < min; ok.textContent = !cur.length && a.optional ? t('Skip') : min > 1 && cur.length < min ? `${cur.length}/${min}` : a.ok ?? (a.multi && cur.length && !plain ? `${l(['Lock in', 'Lock karo'])} · ${cur.length}` : l(['That’s it', 'Ho gaya!']));
   };
   show();
   morph(() => {
     ans.className = `on ${a.style}${hold ? ' multi' : ''}${a.opts.length > 9 ? ' lots' : ''}`;
-    ans.replaceChildren(h('div', { class: 'opts' }, bs), ...(hold || a.optional ? [h('div', { class: 'foot' }, ok)] : []));
+    ans.replaceChildren(...(head ? [head] : []), h('div', { class: 'opts', 'data-or': l(['or', 'ya']) }, bs), ...(hold || a.optional ? [h('div', { class: 'foot' }, ok)] : []));
     ans.scrollTop = 0; focusFirst();
   });
   return guard(id, new Promise<string[]>((res) => {

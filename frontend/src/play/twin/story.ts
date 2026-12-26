@@ -10,11 +10,12 @@ import { assignPersona, fieldsFor, nextId, optionLabel, progress, screen, SURVEY
 import type { Field, Option } from '../survey/types';
 import { h, haptic } from '../ui/dom';
 import { icon } from '../ui/icons';
-import { FACTS, MILESTONES, PRAISE, QUIET, QUIPS } from './cheer';
+import { FACTS, MILESTONES, PRAISE, QUIET, ACT, FEEL, QUIPS } from './cheer';
 import { allyCard, FIELD, toBlob, twinCard } from './card';
 import type { Hair, Look, Who } from './figure';
-import { pace, shot } from './stage';
-import { aim, announce, ask, cast, confetti, guard, hideAnswers, hop, keepBrand, l, Left, mission, morph, newTurn, page, quip, setCart, sheet, shout, stamp, strip, toast, wait, writeCity, writeText, type Actor, type L, type Leg, type Tone } from './ui';
+import { intro } from './intro';
+import { cinema, pace, shot } from './stage';
+import { act, aim, announce, ask, cast, emote, postcard, confetti, guard, hideAnswers, hop, keepBrand, l, Left, mission, morph, newTurn, page, quip, setCart, sheet, shout, stamp, strip, toast, wait, writeCity, writeText, type Actor, type L, type Leg, type Tone } from './ui';
 
 const $ = (id: string) => document.getElementById(id)!;
 const A = () => store.s.answers;
@@ -22,8 +23,8 @@ const ally = () => A().q1_mode === 'ally', young = () => A().q2_age === 'u18';
 
 // ---------------- the people ----------------
 const LOOKS = ['covered', 'athleisure', 'classic', 'studio'] as const;
-/** She Rocks is women-only: on the ally quest the figure is the woman he is shopping for, never a man. */
-const HIM: Who = { look: 'classic', hair: 'bun', skin: 's4', tint: 'neutrals' };
+/** SHE ROX is women-only: on the ally quest the figure is the woman he is shopping for, never a man. */
+const HIM: Who = { look: 'man', hair: 'short', skin: 's4' };   // the men's side quest: his own character
 const FRIEND: Who = { look: 'covered', hair: 'hijab', skin: 's5', tint: 'pastels' };
 const GIRL: Who = { look: 'studio', hair: 'ponytail', skin: 's3', tint: 'bold' };
 const WOMEN: Record<string, Who> = { partner: GIRL, sister: { look: 'covered', hair: 'braid', skin: 's4', tint: 'mix' }, mother: { look: 'mother', hair: 'low', skin: 's3' }, friend: { look: 'athleisure', hair: 'bun', skin: 's5', tint: 'pastels' } };
@@ -115,7 +116,7 @@ interface Turn { sub?: L; tone?: Tone; lock?: boolean; eyebrow?: L; who?: Actor[
 function turnTo(says: L, o: Turn = {}) {
   const ch = CHAPTER[AT[store.current] ?? 'you'];
   cast(o.who ?? [hero()], l(['Your twin', 'Tumhari twin']));
-  page({ tone: o.tone ?? ch.tone, eyebrow: l(o.eyebrow ?? ch.name), says, sub: o.sub, lock: o.lock, word: o.tone === 'win' ? 'She rocks' : l(ch.name) });
+  page({ tone: o.tone ?? ch.tone, eyebrow: l(o.eyebrow ?? ch.name), says, sub: o.sub, lock: o.lock, word: o.tone === 'win' ? 'SHE ROX' : l(ch.name) });
   morph(() => keepBrand(null));
   pace(!['S02', 'S09', 'S11'].includes(store.current));   // choosing her looks: she stops and turns to you
   const picks = inCart(); setCart(o.who && o.who.length > 1 ? null : picks.length, inCart);
@@ -151,8 +152,9 @@ async function q(id: number, key: string, says: L, o: Q): Promise<string[]> {
   if (v.length || A()[key] !== undefined) store.set(key, f.multi ? v : v[0] ?? null);
   const other = f.options?.find((x) => x.other && v.includes(x.value));
   if (other?.other) { hideAnswers(); turnTo(['Tell me more? *What is it?*', 'Achha? *Batao na, kya?*'], { ...o, sub: t('optional') }); store.set(other.other, await writeText(id, { value: A()[other.other], max: 120, hint: t('Tell us (optional)') })); }
-  hideAnswers(); const line = o.lock ? undefined : QUIPS[key]?.[v[v.length - 1] ?? ''];
-  if (!praise(!!line) && line) setTimeout(() => quip([line[0], line[1]], line[2]), 260);   // a milestone outranks her one-liner
+  hideAnswers(); const last = v[v.length - 1] ?? '', line = o.lock ? undefined : QUIPS[key]?.[last], feel = o.lock ? undefined : FEEL[key]?.[last];
+  if (!praise(!!line) && line) setTimeout(() => quip([line[0], line[1]], line[2], feel), 260);
+  else if (feel) setTimeout(() => { if (feel[0]) act(feel[0]); emote(feel[1]); }, 260);   // a milestone outranks her one-liner
   return v;
 }
 let answered = 0, reached = 0, milestone: L = '';
@@ -179,7 +181,10 @@ const dress = () => { cast([me()], l(['Your twin', 'Tumhari twin'])); hop(); };
 type Step = (id: number) => Promise<void>;
 const duo = (): Actor[] => [{ ...GIRL, hair: (A().av_hair as Hair) ?? 'ponytail', skin: A().av_skin ?? 's3', pose: 'wave' }, FRIEND];
 const CITY: L[] = [['And where is home? *Which city or town do you live in?*', 'Aur tum rehti kahan ho? *City ya town ka naam batao!*'], ['*Which city do you live in?*', '*Tum kaunsi city mein rehte ho?*']];
-const city: Step = async (id) => { turnTo(CITY[ally() ? 1 : 0]); store.set('q3_city', await writeCity(id, A().q3_city ?? '')); hideAnswers(); hop(); };
+const city: Step = async (id) => {
+  turnTo(CITY[ally() ? 1 : 0]); const town = await writeCity(id, A().q3_city ?? ''); store.set('q3_city', town); hideAnswers();
+  store.recordDwell(); try { await wait(id, postcard(town)); } finally { store.resumeClock(); }   // her city's postcard: not time spent on a question
+};
 const HONEST: L = ['Honest prices', 'Sach wala price'];
 const price = (key: string, says: L): Step => async (id) => { await q(id, key, says, { style: 'tags', eyebrow: HONEST }); };
 const PRIVATE: L = ['Pick all that apply. Private, never on your card.', 'Jo jo sahi hai, sab select karo. Private hai, card pe nahi aayega.'];
@@ -188,7 +193,7 @@ const STEPS: Record<string, Step[]> = {
   S00: [title],
   S01b: [async (id) => { await q(id, 'q0_length', ['Your call. *Quick or detailed?*', 'Tum batao. *Quick ya detailed?*'], { style: 'pair', sub: ['Same twin either way. Detailed tells us more about what to make.', 'Twin dono mein milegi. Detailed se humein zyada pata chalta hai ki kya banana hai.'], eyebrow: ['Your time', 'Tumhara time'] }); }],
   S01: [async (id) => {
-    const v = await q(id, 'q1_mode', ['Hey, you made it! *Choose your player.*', 'Heyy, aa gaye tum! *Apna player chuno.*'], { style: 'pair', who: duo() });
+    const v = await q(id, 'q1_mode', ['Hey, you made it! *Choose your player.*', 'Heyy, aa gaye tum! *Apna player chuno.*'], { style: 'pair', who: [duo()[0], HIM] });
     cast([v[0] === 'ally' ? HIM : { ...duo()[0], pose: 'idle' }]); hop(); await wait(id, 260);
   }],
   S02: [
@@ -204,7 +209,7 @@ const STEPS: Record<string, Step[]> = {
   ],
   S03b: [async (id) => { await q(id, 'q3b_tier', ['Zoom out a little. *How would you describe the city or town you live in?*', 'Thoda zoom out karo. *Jahan tum rehti ho, woh jagah kaisi hai?*'], { style: 'list' }); }],
   S05: [async (id) => { await q(id, 'q5_freq', ['No fibbing to your own twin. *How often do you work out, walk for fitness or play a sport?*', 'Apni twin se jhooth nahi, haan? *Workout, walk ya koi sport, kitni baar ho jata hai?*'], { style: 'list' }); }],
-  S07A: [async (id) => { await q(id, 'q7_activities', ['Roll call! *What’s on your routine?*', 'Attendance lagao! *Tum kya kya karti ho?*'], { style: 'grid icons', live: (_v, isOn) => { if (isOn) hop(); } }); }],
+  S07A: [async (id) => { await q(id, 'q7_activities', ['Roll call! *What’s on your routine?*', 'Attendance lagao! *Tum kya kya karti ho?*'], { style: 'grid icons', live: (v, isOn) => { if (isOn && ACT[v]) { act(ACT[v]); emote(FEEL.q7_activities[v]?.[1] ?? ''); } else if (isOn) hop(); } }); }],
   S08A: [async (id) => { await q(id, 'q8_venue', ['Pick your arena. *Where do you work out most often?*', 'Apna maidaan chuno. *Zyadatar workout kahan karti ho?*'], { style: 'list' }); }],
   S06B: [async (id) => { await q(id, 'q9_barrier', ['*No judgement — what mostly keeps you from working out?*', 'No judgement, pakka! *Workout kyun nahi ho pata, sabse bada reason kya hai?*'], { style: 'list' }); }],
   S07B: [async (id) => { await q(id, 'q10_spark', ['Okay. *What would actually help you start?*', 'Samajh gayi. *Toh start karne mein kya cheez sach mein help karegi?*'], { style: 'list' }); }],
@@ -428,9 +433,10 @@ async function title(id: number) {
   };
   const tell = () => { const p = document.getElementById('live-text'), k = document.getElementById('ticker'); if (p) p.textContent = pill(); if (k) k.textContent = news()[n % news().length]; };
   const poll = () => { if (document.visibilityState === 'visible') api.live().then((r) => { live = r; tell(); }).catch(() => {}); };
-  draw(); document.body.classList.add('landing'); poll(); const a = setInterval(poll, 25_000), b = setInterval(() => { n++; tell(); }, 4000);
+  draw(); document.body.classList.add('landing'); poll(); setTimeout(() => { void cinema(); }, 1200); const a = setInterval(poll, 25_000), b = setInterval(() => { n++; tell(); }, 4000);
   try { await guard(id, new Promise<void>((r) => { begin = r; })); } finally { clearInterval(a); clearInterval(b); document.body.classList.remove('landing'); land.replaceChildren(); }
   sfx('start'); haptic(12); void store.ensureSession();
+  await intro(id, duo()[0]);
 }
 export function soundButton() {
   const b = h('button', { type: 'button', class: 'round', 'aria-label': t('Sound effects') }), show = () => { b.setAttribute('aria-pressed', String(store.prefs.sound)); b.replaceChildren(icon(store.prefs.sound ? 'sound' : 'mute', 20)); };
@@ -440,6 +446,7 @@ function about() {
   const d = $('about') as HTMLDialogElement;
   d.replaceChildren(h('h2', null, t('About this game')), h('p', null, t('We’re a new women-first activewear label, designing for Indian fits and weather. How you play shapes what we make.')),
     h('ul', null, ['No name, login or phone needed. Your answers are anonymous.', 'Contact details are optional and stored separately from your answers.', 'Body-comfort answers are never shown on your share card.', 'Stop anytime — your progress is saved on this device.'].map((x) => h('li', null, t(x)))),
+    h('p', { class: 'credit' }, l(['People and movement: Microsoft Rocketbox. Paving, bench, shutters and daylight: Poly Haven.', 'People: Microsoft Rocketbox. Textures and light: Poly Haven.'])),
     h('button', { type: 'button', class: 'ok', onclick: () => d.close() }, t('Got it')));
   d.showModal();
 }

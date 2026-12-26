@@ -12,7 +12,7 @@ the moment they open the link to the moment their answers show up as a chart. It
 
 Every URL below sits under the base path `/servey-play` (`BASE_PATH`); API paths are written without it.
 
-Updated 17 Dec 2026 (game redesigned as a dark studio with a 3D twin, a Quick or Detailed choice (`q0_length`) and a faint "She rocks" watermark; dashboard redesigned in colour with section navigation).
+Updated 17 Dec 2026 (game redesigned as a dark studio with a 3D twin, a Quick or Detailed choice (`q0_length`) and a faint "She rox" watermark; dashboard redesigned in colour with section navigation).
 
 Rules that hold everywhere:
 - **One source of truth.** `backend/survey/survey.v1.json` holds every screen, question, option, branch, persona rule and

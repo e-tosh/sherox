@@ -2,6 +2,7 @@
  * The encouraging bits between questions: true stories, little reminders and words of praise.
  * They come after the question they could otherwise influence, and praise is the same whatever you answer.
  */
+import type { Move } from './stage';
 import type { L } from './ui';
 
 /** pep: a kind reminder instead of a fact. */
@@ -52,3 +53,36 @@ export const QUIPS: Record<string, Record<string, [string, string, Act?]>> = {
   m1_women: { partner: ['Lucky her.', 'Lucky hai woh!', 'wave'], sister: ['Sibling of the year.', 'Sibling of the year!', 'spark'], mother: ['Favourite child alert.', 'Favourite bachcha alert!', 'spark'], friend: ['Friend goals.', 'Dost ho toh aisa!', 'wave'], curious: ['Curiosity counts.', 'Curious hona bhi count hota hai.', 'nod'] },
   m7_mens_line: { yes: ['Noted, in bold.', 'Bold mein note kar liya!', 'spark'], maybe: ['A solid maybe.', 'Pakka wala maybe.', 'nod'], no: ['Fair. Honest.', 'Theek hai. Honest!', 'nod'] },
 };
+
+/**
+ * What she does and feels about an answer: a move, and a little picture that floats up from her. As with her lines, every
+ * answer of a question gets one and all of them are glad, so none is the "right" one. Nothing here for prices or private questions.
+ */
+export const FEEL: Record<string, Record<string, [Move | '', string]>> = {
+  q1_mode: { self: ['namaste', '👋'], ally: ['cheer', '🎮'] },
+  q0_length: { short: ['run', '⚡'], full: ['cheer', '✨'] },
+  q5_freq: { most_days: ['press', '🔥'], '2_4_week': ['dance', '🎵'], few_month: ['stretch', '🌤️'], rarely: ['namaste', '💛'] },
+  q7_activities: { run_walk: ['', '👟'], yoga: ['', '🧘‍♀️'], pilates: ['', '🤸‍♀️'], dance: ['', '💃'], sports: ['', '🏸'], home: ['', '🏠'], strength: ['', '💪'], weights: ['', '🏋️‍♀️'] },
+  q8_venue: { home: ['jacks', '🏠'], gym: ['press', '💪'], studio: ['yoga', '🧘‍♀️'], outdoors: ['run', '🌳'], sports_facility: ['swing', '🏸'], society_gym: ['squat', '🏢'], other: ['think', '💭'] },
+  q12_vibe: { covered: ['cheer', '✨'], athleisure: ['cheer', '✨'], classic: ['cheer', '✨'], studio: ['cheer', '✨'] },
+  q17_colours: { neutrals: ['dance', '🤍'], pastels: ['dance', '🌸'], bold: ['dance', '💥'], earthy: ['dance', '🍂'], prints: ['dance', '🎨'], mix: ['dance', '🌈'] },
+  q30_meetups: { city_runs: ['run', '🏃‍♀️'], pilates: ['stretch', '🤸‍♀️'], gym: ['press', '🏋️‍♀️'], online: ['phone', '📱'], not_my_thing: ['namaste', '🙏'] },
+  q29_adhook: { real_women: ['heart', '💗'], athlete: ['press', '🔥'], community: ['cheer', '🫶'], product: ['think', '🧵'] },
+  m1_women: { partner: ['heart', '💗'], sister: ['heart', '💗'], mother: ['heart', '💗'], friend: ['heart', '💗'], curious: ['think', '💭'] },
+  m7_mens_line: { yes: ['cheer', '🙌'], maybe: ['think', '🤔'], no: ['namaste', '👍'] },
+};
+/** The move she shows as each activity is ticked. */
+export const ACT: Record<string, Move> = { run_walk: 'run', yoga: 'yoga', pilates: 'stretch', dance: 'dance', sports: 'swing', home: 'jacks', strength: 'squat', weights: 'press' };
+
+/** A postcard for the city she lives in: its skyline and a line about it. Any other town gets a skyline of its own and a plain hello. */
+export const TOWNS: Record<string, { sky: string; says: L; ride: 'train' | 'auto' | 'metro' | 'tram' }> = {
+  mumbai: { sky: 'mumbai', ride: 'train', says: ['Where the local train is the real cardio.', 'Jahan local train hi asli cardio hai.'] },
+  delhi: { sky: 'delhi', ride: 'metro', says: ['Winter runs, summer excuses.', 'Sardi mein run, garmi mein bahane.'] },
+  bengaluru: { sky: 'bengaluru', ride: 'auto', says: ['Perfect weather. Shame about the traffic.', 'Weather mast. Bas traffic ka kya karein.'] },
+  hyderabad: { sky: 'hyderabad', ride: 'auto', says: ['Biryani first, burpees later.', 'Pehle biryani, phir burpees.'] },
+  kolkata: { sky: 'kolkata', ride: 'tram', says: ['City of joy, and long evening walks.', 'City of joy, aur shaam ki lambi walks.'] },
+  chennai: { sky: 'chennai', ride: 'auto', says: ['Beach runs before the sun wins.', 'Suraj ke jeetne se pehle beach run.'] },
+  pune: { sky: 'pune', ride: 'auto', says: ['Hills on one side, cafés on the other.', 'Ek taraf hills, doosri taraf cafés.'] },
+  jaipur: { sky: 'jaipur', ride: 'auto', says: ['The pink city. Obviously our kind of place.', 'Pink city. Bilkul apni wali jagah.'] },
+};
+export const ALIAS: Record<string, string> = { bombay: 'mumbai', 'navi mumbai': 'mumbai', thane: 'mumbai', 'new delhi': 'delhi', gurgaon: 'delhi', gurugram: 'delhi', noida: 'delhi', bangalore: 'bengaluru', secunderabad: 'hyderabad', calcutta: 'kolkata', howrah: 'kolkata', madras: 'chennai', 'pimpri-chinchwad': 'pune' };

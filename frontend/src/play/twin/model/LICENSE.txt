@@ -1,5 +1,15 @@
 she.glb, body.jpg, head.jpg, hair.jpg and hair-a.jpg are converted from the avatar "Sports_Female_02" in the
 Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License.
+he.glb, he-body.jpg and he-head.jpg are converted from the avatar "Sports_Male_01" in the same library, under the same licence.
+body-n.jpg, head-n.jpg, he-body-n.jpg and he-head-n.jpg are the normal maps of the same two avatars, resized.
+moves.bin and moves.json are motion-capture recordings from the same library, trimmed and repacked, under the same licence.
+
+../street/ holds shapes, pictures and light from Poly Haven (https://polyhaven.com), CC0, simplified and repacked: the bench ("Painted Wooden Bench"),
+the roller shutter ("Rollershutter Door"), the plastic chair ("Plastic Monobloc Chair 01"), "Asphalt 02", the paving and the daylight.
+The vehicles (../traffic.ts) and the street (../bazaar.ts) are drawn in code for this project. The vehicles only resemble cars seen on Indian roads;
+they carry no maker's name or badge. Shop names on the signboards are made up.
+
+The licence below is that of the Microsoft Rocketbox files.
 
 MIT License
 

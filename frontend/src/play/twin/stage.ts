@@ -3,6 +3,7 @@
  * gets the flat drawing from figure.ts instead, so the game always works.
  */
 import { portrait, twin, type Pose, type Who } from './figure';
+import type { Move } from './model3d';
 
 export interface Actor extends Who { pose?: Pose; dim?: boolean }
 type Model = typeof import('./model3d');
@@ -21,14 +22,16 @@ function drawFlat() {
 export function show(host: HTMLElement, people: Actor[], label: string) {
   want = { host, people, label };
   if (flat) { drawFlat(); return; }
-  if (live) { live.set(people, label); return; }
-  void load().then((m) => {
+  if (live && (!people.some((p) => p.look === 'man') || manReady)) { live.set(people, label); return; }
+  void load().then(async (m) => {
+    if (m && people.some((p) => p.look === 'man')) await m.readyMan().catch(() => {});
+    manReady ||= people.some((p) => p.look === 'man');
     if (!want) return;
     if (m && !live && !flat) { try { live = m.mount(want.host); } catch { flat = true; } } else if (!m) flat = true;
     if (live) { live.set(want.people, want.label); live.pace(striding); live.cart(carted); if (worded) live.gate(worded); if (onTapped) live.onTap(onTapped); live.target(aimed); if (lit) live.tint(lit); } else drawFlat();
   });
 }
-let carted: number | null = null, lit: string | null = null;
+let carted: number | null = null, lit: string | null = null, manReady = false;
 /** Her trolley: how many things are in it, or null to put it away. */
 export function cart(n: number | null) { carted = n; live?.cart(n); }
 export const drop = (colour: string) => { if (carted !== null) carted++; live?.drop(colour); };
@@ -48,10 +51,18 @@ export function target(on: boolean) { aimed = on; live?.target(on); }
 export const win = () => live?.win();
 /** She acts out a line. */
 export const react = (how: 'wave' | 'rattle' | 'spark' | 'nod') => live?.react(how);
+/** She does a move: a dance, a yoga pose, a jump for joy. */
+export const move = (what: Move) => live?.move(what);
+export const headPoint = () => live?.head() ?? null;
+/** She says something: her mouth moves and her free hand comes up. */
+export const talk = (ms: number) => live?.talk(ms);
+export type { Move };
 let striding = true;
 /** Walking, or stopped at the trolley and turned to you. */
 export function pace(on: boolean) { striding = on; live?.pace(on); }
 export const is3d = () => !!live;
+/** The 3D code, for the opening film; null on a phone that cannot draw it. */
+export const cinema = () => load().then(async (m) => { if (!m) return null; const f = await import('./film'); await f.ready(); return f; }).catch(() => null);
 /** A turn on the spot: her answer to yours. */
 export function spin(i = 0) {
   if (live) { live.spin(i); return; }
@@ -62,7 +73,7 @@ const image = (src: string) => new Promise<HTMLImageElement>((res, rej) => { con
 /** A still picture of one figure, for the outfit rail and the story card. */
 export function photo(w: Who, pose: Pose, width: number, height: number): Promise<HTMLImageElement> {
   const key = JSON.stringify([w.look, w.hair, w.skin, w.tint, pose, width, height]); let p = cache.get(key);
-  if (!p) { p = load().then((m) => { if (!m || flat) return portrait(w, pose); try { return image(m.photo(w, pose, width, height)); } catch { return portrait(w, pose); } }); cache.set(key, p); if (cache.size > 40) cache.delete(cache.keys().next().value!); }
+  if (!p) { p = load().then(async (m) => { if (!m || flat) return portrait(w, pose); if (w.look === 'man') await m.readyMan().catch(() => {}); try { return image(m.photo(w, pose, width, height)); } catch { return portrait(w, pose); } }); cache.set(key, p); if (cache.size > 40) cache.delete(cache.keys().next().value!); }
   return p;
 }
 /** The same picture as an element that fills itself in when it is ready. */

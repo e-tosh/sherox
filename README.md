@@ -4,7 +4,7 @@ A 3-minute, mobile-first game that is really a structured survey. Respondents bu
 questions through game mechanics, and get a shareable persona card. Every answer lands in PostgreSQL as clean,
 validated research data, analysed in a private dashboard.
 
-> **Stealth rule:** the public game never announces the brand. It says "a new women-first activewear label"; the only hint is a faint outlined "She rocks" behind the figure (see section 7).
+> **Stealth rule:** the public game never announces the brand. It says "a new women-first activewear label"; the only hint is a faint outlined "She rox" behind the figure (see section 7).
 
 ```
 compose.yaml  Docker: PostgreSQL + the app (see section 5)
@@ -184,10 +184,45 @@ Pages with more than one figure (the title, the friends) keep the plain studio t
 **Missions.** Each part of the shop is a mission with a goal, and every question is a stop on it: *Build your twin*, *Find her move*,
 *Style the fit*, *Price check*, *Find your crew* (the ally quest has four of its own, and the bonus round is a bonus mission). A mission
 opens with a short card that shows the route and moves on by itself, a tracker over the scene names the goal of the current stop
-("Pack her routine"), a lit marker comes down the aisle to mark where the pick will come from, and finishing the last stop brings a
+("Pack her routine"), a paper swing tag comes down the aisle to mark where the pick will come from, and finishing the last stop brings a
 "Mission complete" stamp. Tapping the tracker lists all missions. Missions only group the screens: the order is still the survey
 file's, a goal names the task and never an answer, price and private pages get no marker, and there is still no score, level or
 clock. The time spent on mission cards and stamps is not counted as time on a question. The table is `QUESTS` / `STOP` in `story.ts`.
+
+**Two characters.** She is "Sports_Female_02"; the men's side quest has a man of its own, "Sports_Male_01" from the same library
+(`he.glb`, fetched only when he is needed). He arrives with nothing on but trunks, so `model3d.ts` paints his tee, joggers and
+trainers by where each part of his body is. Loose clothes (her oversized tee on the athleisure look, his joggers) are cut from the
+body's own shape and pushed off the skin, so they move with the figure.
+
+**Moves and feelings.** `MOVES` in `model3d.ts` holds what she can do: dance, yoga tree, run, squat, press, star jumps, stretch,
+forehand, cheer, shrug, think, hand on heart, phone, namaste. Ticking an activity plays its move; `FEEL` in `cheer.ts` gives every
+answer of a question a move and a floating emoji, all equally glad, so none reads as the right answer. Price and private pages get none.
+Her face smiles and blinks.
+
+**How she gets there.** After Start, `intro.ts` plays a short film: her phone buzzes, she drives across a map, she arrives. It can be
+skipped, is skipped for reduced motion, and no time in it counts as time on a question.
+
+**The opening film** is `film.ts`, shown by `intro.ts`: an Indian bazaar in the morning, her on a bench reading a message, the walk to her
+car, her at the wheel, the drive with a small map in the corner, and in at the shop's doors. `bazaar.ts` builds the street (painted concrete
+fronts, open shops with made-up Hindi and English names, balconies, wires, black and yellow kerbs). `traffic.ts` builds the vehicles: her pink
+Thar-style 4x4, right-hand drive, and Scorpio, Harrier and Safari style SUVs, a hatchback, auto rickshaws and red city buses. Traffic keeps left.
+Paving, bench, shutters, chairs and daylight are Poly Haven (CC0), in `street/`. It has its own renderer, freed when the film ends. The look is
+natural: no neon, no sunset palette, no game-style markers. **Vehicles are drawn in code, carry no maker's badge, and must not be swapped for
+models ripped from games.**
+
+**Movement is recorded, not invented.** Standing, walking, running, waving, talking, sitting, getting up, reading a phone, dancing,
+cheering, clapping, stretching, shrugging and thinking are motion-capture recordings of real people from the same Rocketbox library
+(`model/moves.bin`, played by `motion.ts`), with separate recordings for him and her. He has a broader frame, a shoulder-led walk, a wider stance and elbows carried out (`manly()`), and often pushes the trolley one-handed. `settle()` in `model3d.ts` blends them, keeps the
+lower foot on the floor and puts the hands on the trolley or the wheel; `step()` turns the legs by distance covered, so feet do not
+slide. Moves nobody recorded (yoga tree, squat, press, star jumps, forehand, namaste, hand on heart, his flex, tap and salute) are still
+worked out in `MOVES`. When a page turns she says the line (`speak` in `ui.ts`, `talk` on the stage). Another shopper passes now and then.
+
+**Rounds.** Each question's tray is headed with the kind of round it is (This or that, Mix and match, Top picks, Try it on, One tap),
+options are dealt in, and a pick-several round counts what is in. Price and private pages keep the plain tray. The questions, their
+order and their answers are untouched.
+
+**City postcards.** After the city question a postcard of that city comes up (`postcard` in `ui.ts`; eight cities have their own
+skyline and line in `TOWNS`, any other town gets a plain one). Its time is not counted either.
 
 **Her one-liners.** After many answers she says a short, funny line in a speech bubble and acts it out (a wave, a rattle of the
 trolley, a puff of lights, a look): "Bargaining is cardio.", "Gym or brunch? Yes." Every answer of such a question has a line in the
@@ -201,12 +236,10 @@ arrives as a lit gateway with its name on a tall banner, and she picks up her pa
 (one hand stays on the trolley), a shelf jumps, the trolley rattles and opens its list. A one-time hint says so. Still no
 points, levels or timers.
 
-**A real shop, in colour.** The far side of the aisle is six bays that drift past: walls of trainers with shoe boxes
-beneath, rails of tops and leggings, a dress form beside a table of folded tops with bags above. Each bay has its own
-two-colour wall, a neon word (NEW IN, MOVE, GLOW, RUN, FLEX, PLAY) and a pool of coloured light on the polished floor.
-Everything is built in code (no extra downloads) and each bay is a few merged meshes. The page picks the colour up: the main
-button, the progress bar, the key words of each question and the chosen answer carry one pink-violet-sky sweep. Price pages
-stay calm and plain, and WhatsApp / email / cash hover themes still take over when they apply.
+**A real shop.** `shop.ts`: oak floor, plaster walls, brass rails, warm lamps, and six bays that drift past: trainers on oak shelves, rails
+of tees and trousers, dressed forms beside folded tops and bags. The garments, trainers and forms are cut from the figures themselves
+(`stock()` in `model3d.ts`), so they have real folds, laces and seams. The colour comes from the clothes (`RANGE`), and page controls carry
+one rose-to-peach sweep. Price pages stay calm and plain, and WhatsApp / email / cash hover themes still take over when they apply.
 
 **Kept light.** The aisle is a handful of merged meshes, nothing blurs behind the 3D picture, colour themes switch without
 repainting the page each frame, and a phone that cannot keep up is given fewer pixels rather than dropped frames. Nothing here is a score.
@@ -223,8 +256,8 @@ colour. A tablet held upright gets larger type and a centred tray; sideways and 
 beside her. A folding or two-screen device opened like a book puts her on one screen and the page on the other, with nothing
 under the hinge (written to the standard, not yet tried on a real foldable).
 
-**The brand.** The label is She Rocks and it is for women only, so every figure in the game is a woman (on the ally quest the
-figure is the woman he shops for). By the owner's decision (17 Dec 2026) the name is hinted, not announced: "She rocks" is the
+**The brand.** The label is She Rox and it is for women only, so every figure in the game is a woman (on the ally quest the
+figure is the woman he shops for). By the owner's decision (17 Dec 2026) the name is hinted, not announced: "She rox" is the
 faint outlined word behind the figure on the title page, the reveal, the story card and the link preview. Nowhere else names it.
 
 The twin is a lifelike 3D woman, not a drawing: the avatar "Sports_Female_02" from Microsoft's Rocketbox library (MIT licence,
@@ -244,6 +277,9 @@ calm, no accent colour. Price answers are equal-sized buttons in the survey file
 | `story.ts` | the whole game: the pages of every survey screen, the reveal, the pass, the launch-code form, back and resume |
 | `ui.ts`, `game.css` | the page (light, words, who is on it), every kind of answer, and the layout for phone, tablet and desktop |
 | `model3d.ts` | the 3D twin, the male ally and the women he shops for: bodies, outfits, hair, poses, the studio lighting and turntable |
+| `motion.ts`, `model/moves.*` | the recorded movements and how they are blended |
+| `shop.ts` | the shop she walks through |
+| `film.ts`, `bazaar.ts`, `traffic.ts`, `street/` | the opening film, its Indian street and its vehicles |
 | `stage.ts` | loads the 3D twin when needed, takes still pictures of her (outfit picker, story card), falls back to the flat drawing |
 | `figure.ts` | the flat drawing used only where 3D is not available |
 | `cheer.ts` | praise, "Did you know?" facts (each one checked against a source) and the halfway cheer. Praise is the same whatever the answer, and a fact comes only after the question it could influence |

@@ -36,7 +36,7 @@ async function card(key: string, kicker: string, name: string, tag: string, chip
   const g = x.createRadialGradient(W / 2, 1060, 0, W / 2, 1060, 760); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(10,10,11,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = 'rgba(243,241,236,.05)'; x.lineWidth = 2; x.beginPath(); for (let i = 60; i < W; i += 120) { x.moveTo(i, 0); x.lineTo(i, H); } for (let i = 0; i < H; i += 120) { x.moveTo(0, i); x.lineTo(W, i); } x.stroke();
   // one word, outlined, behind her
-  x.textAlign = 'center'; x.font = font(900, 330); x.strokeStyle = 'rgba(243,241,236,.16)'; x.lineWidth = 3; x.strokeText('SHE ROCKS', W / 2, 1150);
+  x.textAlign = 'center'; x.font = font(900, 330); x.strokeStyle = 'rgba(243,241,236,.16)'; x.lineWidth = 3; x.strokeText('SHE ROX', W / 2, 1150);
   // her name for the day: below the part Instagram covers
   x.textAlign = 'left'; x.fillStyle = ACCENT; x.fillRect(76, 232, 44, 3);
   x.fillStyle = 'rgba(243,241,236,.7)'; x.font = font(600, 30, false); x.fillText(spaced(x, kicker, 7), 140, 244); spaced(x, '', 0);
